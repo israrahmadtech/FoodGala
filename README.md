@@ -40,4 +40,12 @@ To become a trusted name in homemade-style dining, known for quality, taste, and
 ---
 
 ## 📂 Structure
-
+FoodGala/
+├── src/
+│ ├── Components/ # Reusable components (Pagination, Navbar, etc.)
+│ ├── Pages/ # Pages like Home, About, Login, Register, Admin dashboards
+│ ├── assets/ # Images and media
+│ └── App.jsx
+├── public/
+├── package.json
+└── README.md
