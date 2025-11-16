@@ -1,16 +1,51 @@
-# React + Vite
+# Food Gala
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Welcome to **Food Gala** — a modern restaurant website dedicated to serving delicious, homemade-style dishes crafted with love and passion. From hearty family meals to unique restaurant-style recipes, Food Gala brings warmth and flavor to your table.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 🏠 About
 
-## React Compiler
+At Food Gala, every dish tells a story. Our chefs use fresh ingredients and traditional cooking techniques to create meals that are not only tasty but memorable. Whether it's a family dinner or a friendly gathering, Food Gala ensures every dining experience is special.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 🎯 Mission & Vision
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Mission
+To create a dining experience that feels like home — warm, welcoming, and full of flavor. Our aim is to serve meals that connect people and spread happiness through every bite.
+
+### Vision
+To become a trusted name in homemade-style dining, known for quality, taste, and customer satisfaction. We envision a world where every meal feels special and every customer feels valued.
+
+---
+
+## 🍽 Features
+
+- Responsive and modern UI/UX design  
+- Interactive menu and chef specials  
+- About, Contact, Blog, and Newsletter sections  
+- Admin dashboard for managing items, users, contacts, blogs, and newsletter subscribers  
+- Smooth animations and glassmorphic effects  
+
+---
+
+## 🛠 Tech Stack
+
+- **Frontend:** React.js, Tailwind CSS  
+- **Icons:** Lucide-react  
+- **State Management:** React useState / Context (for demo purposes)  
+- **Routing:** React Router DOM  
+
+---
+
+## 📂 Structure
+FoodGala/
+├── src/
+│ ├── Components/ # Reusable components (Pagination, Navbar, etc.)
+│ ├── Pages/ # Pages like Home, About, Login, Register, Admin dashboards
+│ ├── assets/ # Images and media
+│ └── App.jsx
+├── public/
+├── package.json
+└── README.md
