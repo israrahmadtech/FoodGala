@@ -1,0 +1,9 @@
+#booking h2 {
+    font-size: clamp(2rem, calc(3vw), 3rem);
+}
+
+@media (max-width: 500px) {
+    #booking form .input-group{
+        flex-direction: column;
+    }
+}

@@ -1,0 +1,18 @@
+#chefs h2 {
+    font-size: clamp(2rem, calc(3vw), 3rem);
+}
+
+@media (max-width: 1250px) {
+    #chefs h2 {
+        margin-top: 0px;
+        margin-bottom: 10px;
+    }
+}
+@media (max-width: 970px){
+    #chefs .image{
+        display: none;
+    }
+    #chefs .content{
+        padding-right: 0;
+    }
+} 

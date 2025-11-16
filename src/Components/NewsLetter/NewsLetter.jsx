@@ -1,0 +1,27 @@
+import Button from '../Button/Button'
+import newsLetterImg from '../../assets/newsletter2.jpg'
+import './NewsLetter.css'
+
+function NewsLetter() {
+    return (
+        <section id='news-letter' className='container overflow-hidden'>
+            <div className="bg-white rounded-4xl h-[500px] my-10 flex justify-between items-center overflow-hidden">
+                <div className="content w-full text-black ps-10 relative z-[10]">
+                    <h2 className='text-5xl font-bold relative z-1'>Subscribe our newsletter</h2>
+                    <p className='my-5 max-w-[500px] text-gray-600'>Lorem ipsum dolor sit, amet consectetur adipisicing elit. Commodi, nihil. elit. Commodi, nihil.</p>
+                    <form action="" className='flex gap-5 mt-25'>
+                        <input type="email" className='w-[50%] min-w-60 border border-green text-md p-3 outline-0 rounded-full focus:border-green-500' placeholder='Enter your email' />
+                        <Button styles={{ bg: 'bg-green', border: '', color: 'text-white' }}>
+                            Subscribe
+                        </Button>
+                    </form>
+                </div>
+                <div className="image w-full">
+                    <img src={newsLetterImg} className='relative h-full w-full object-cover z-[0] scale-150' alt="" />
+                </div>
+            </div>
+        </section>
+    )
+}
+
+export default NewsLetter

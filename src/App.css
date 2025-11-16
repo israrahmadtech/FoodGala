@@ -1,0 +1,35 @@
+.text-green{
+    color: #11915D;
+}
+.text-brown{
+    color: #452A1B;
+}
+.text-yellow{
+    color: #FFAD25;
+}
+.text-light{
+    color: #F6F4EC;
+}
+
+.bg-green{
+    background-color: #11915D;
+}
+.bg-brown{
+    background-color: #452A1B;
+}
+.bg-yellow{
+    background-color: #FFAD25;
+}
+.bg-light{
+    background-color: #F6F4EC;
+}
+
+.container{
+    max-width: 80%;
+    margin: 0 auto;
+}
+@media (max-width: 600px) {
+    .container{
+        max-width: 90%;
+    }
+}

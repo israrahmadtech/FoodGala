@@ -1,0 +1,30 @@
+@media (max-width: 600px) {
+    #hero > div:first-child{
+        height: auto;
+        justify-content: center;
+        flex-direction: column-reverse;
+        margin-bottom: 20px;
+    }
+    #hero > div:first-child .content h2{
+        font-size: 8vw;
+    }
+    #hero > div:first-child .content img{
+        top: -10%;
+        left: -5%;
+        width: 8vw;
+    }
+    #hero > div:first-child .content p{
+        font-size: 2.2vw;
+    }
+    #hero > div:first-child .content button{
+        font-size: 1.8vw;
+        /* color: #ffebdfad; */
+    }
+}
+
+@media (max-width: 500px){
+    #hero > div:first-child .content button{
+        font-size: 11px;
+        padding: 5px 10px;
+    }
+}

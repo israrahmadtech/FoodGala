@@ -1,0 +1,12 @@
+#about .content h2{
+    font-size: clamp(1.5rem, calc(3vw), 3rem);
+}
+#about .content p{
+    font-size: clamp(0.6rem, calc(3vw), 1.2rem);
+}
+
+@media (max-width: 1000px) {
+    #about .image{
+        display: none;
+    }
+}

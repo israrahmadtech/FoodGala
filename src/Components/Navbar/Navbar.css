@@ -1,0 +1,56 @@
+#header nav a:hover{
+    color: yellow;
+}
+#header nav a.active{
+    color: #452A1B;
+}
+@media (max-width: 990px) {
+    #header nav {
+        position: fixed;
+        top: 0;
+        right: 0px;
+        z-index: 50;
+        padding-top: 10vw;
+        width: 0;
+        height: 100vh;
+        background-color: #ff9c5ade;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow:
+            0 4px 30px rgba(0, 0, 0, 0.1),
+            0 0 10px rgba(255, 255, 255, 0.1),
+            inset 0 0 20px rgba(255, 255, 255, 0.05);
+        transition: width 0.4s ease;
+        overflow: hidden;
+    }
+    #header nav.showMenu{
+        width: 200px;
+    }
+    #header nav ul {
+        flex-direction: column;
+    }
+    #header nav button{
+        display: inline-block;
+    }
+    #header .buttons-container button.menu-btn{
+        display: inline-block;
+    }
+}
+
+@media (max-width: 440px) {
+    #header .buttons-container{
+        gap: 10px;
+    }
+    #header .cart-btn {
+        background-color: transparent;
+        padding: 0;
+    }
+    #header .cart-btn i{
+        font-size: 20px;
+        margin-left: 0;
+    }
+    #header .cart-btn span{
+        display: none;
+    }
+}

@@ -1,0 +1,35 @@
+#news-letter .content h2 {
+    font-size: clamp(2rem, calc(3vw), 3rem);
+}
+
+
+@media (max-width: 970px) {
+    #news-letter > div {
+        height: fit-content;
+        padding: 5vw;
+    }
+    #news-letter .content{
+        padding: 0;
+    }
+    #news-letter form{
+        margin-top: 0;
+    }
+    #news-letter form input{
+        flex: 1;
+    }
+    #news-letter .image{
+        display: none;
+    }
+}
+
+@media (max-width: 440px) {
+    #news-letter form{
+        flex-direction: column;
+    }
+    #news-letter form input {
+        width: 100%;
+    }
+    #news-letter form button{
+        padding: 12px 0;
+    }
+}

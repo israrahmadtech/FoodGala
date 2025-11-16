@@ -1,0 +1,6 @@
+#menu h2{
+    font-size: clamp(2rem, calc(3vw), 3rem);
+}
+.menu-card .more{
+    font-size: clamp(0.9rem, calc(3vw), 1.2rem);
+}

@@ -1,0 +1,7 @@
+
+.menu-card .wishlist{
+    font-size: clamp(1rem, calc(3vw), 1.1rem);
+}
+.menu-card .add-to-cart{
+    font-size: clamp(0.9rem, calc(3vw), 1.2rem);
+}

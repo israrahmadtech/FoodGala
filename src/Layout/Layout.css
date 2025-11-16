@@ -1,0 +1,5 @@
+.layout-container{
+    display: grid;
+    grid-template-columns: auto;
+    grid-template-rows: max-content 1fr max-content;
+}
