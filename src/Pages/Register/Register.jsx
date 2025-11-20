@@ -1,6 +1,7 @@
 import { Mail, Lock, User } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { getAllUsers, getUser, saveAllUsers } from "../../utils/utils";
+import toast from "react-hot-toast";
 
 function Register() {
     const navigate = useNavigate()
@@ -10,16 +11,14 @@ function Register() {
         const { name, email, password, confirmPassword } = e.target;
 
         if (!name.value || !email.value || !password.value || !confirmPassword.value) {
-            alert("⚠️ Please fill all fields!");
+            toast.error('Please fill all fields!')
             return;
         }
         if (password.value !== confirmPassword.value) {
-            alert("❌ Passwords do not match!");
+            toast.error('Password do not match!')
             return;
         }
-        const allUsers = getAllUsers()
-        console.log(allUsers);
-        
+        const allUsers = getAllUsers()        
         
         const isUserExists = getUser(email?.value)
         
@@ -27,11 +26,11 @@ function Register() {
             const user = {name: name.value, email: email.value, password: password.value}
             allUsers?.push(user)
             saveAllUsers(allUsers)
-            alert(`✅ Account created successfully for ${name.value}`);
+            toast.success('Accound created successfully!')
             navigate('/login')
         }
         else{
-            alert('User is already available. Please Login')
+            toast.error('User is already available. Please Login')
         }
         
     };

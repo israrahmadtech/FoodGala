@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { X, LayoutDashboard, Users, ShoppingCart, FileText, Mail, Calendar, Newspaper } from "lucide-react";
+import { X, LayoutDashboard, Users, ShoppingCart, FileText, Mail, Calendar, Newspaper, BadgePercent } from "lucide-react";
 
 export default function Sidebar({ open, setOpen }) {
   const location = useLocation();
@@ -12,6 +12,7 @@ export default function Sidebar({ open, setOpen }) {
     { path: "/admin/contacts", label: "Contacts", icon: <Mail /> },
     { path: "/admin/blogs", label: "Blogs", icon: <FileText /> },
     { path: "/admin/newsletter", label: "Newsletter", icon: <Newspaper /> },
+    { path: "/admin/coupons", label: "Coupon Codes", icon: <BadgePercent /> },
   ];
 
   return (

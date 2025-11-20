@@ -1,7 +1,40 @@
 // src/pages/Contact.jsx
 import { MapPin, Phone, Mail } from "lucide-react"
+import toast from "react-hot-toast";
 
 function Contact() {
+
+  function handleContact(e){
+      e.preventDefault();
+
+      const form = e.target;
+
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const subject = form.subject.value.trim();
+      const message = form.message.value.trim();
+
+      const newContact = {
+        id: Date.now(),
+        name,
+        email,
+        subject,
+        message,
+      };
+
+      // Get old contacts
+      const previousContacts = JSON.parse(localStorage.getItem("contacts")) || [];
+
+      // Push new one
+      previousContacts.push(newContact);
+
+      // Save in localStorage
+      localStorage.setItem("contacts", JSON.stringify(previousContacts));
+
+      form.reset();
+      toast.success("Your message has been submitted!");
+  }
+
   return (
     <section className="w-full min-h-screen py-20 px-6 md:px-16 lg:px-24 flex flex-col items-center">
       {/* Header */}
@@ -44,30 +77,29 @@ function Contact() {
       {/* Contact Form */}
       <div className="w-full max-w-5xl bg-white/30 backdrop-blur-md p-10 rounded-3xl shadow-xl border border-white/20 mb-16">
         <h3 className="text-2xl font-semibold mb-6 text-center text-brown">Send Us a Message</h3>
-        <form className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <input
+        <form onSubmit={handleContact} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <input name="name"
             type="text"
             placeholder="Your Name"
             className="w-full p-4 rounded-xl border border-gray-200 outline-none focus:border-green-500 placeholder:text-white"
           />
-          <input
+          <input name="email"
             type="email"
             placeholder="Your Email"
             className="w-full p-4 rounded-xl border border-gray-200 outline-none focus:border-green-500 placeholder:text-white"
           />
-          <input
+          <input name="subject"
             type="text"
             placeholder="Subject"
             className="w-full md:col-span-2 p-4 rounded-xl border border-gray-200 outline-none focus:border-green-500 placeholder:text-white"
           />
-          <textarea
+          <textarea name="message"
             placeholder="Your Message"
             rows="5"
             className="w-full md:col-span-2 p-4 rounded-xl border border-gray-200 outline-none focus:border-green-500 placeholder:text-white resize-none"
           ></textarea>
           <div className="md:col-span-2 flex justify-center">
             <button
-              type="button"
               className="bg-green-500 hover:bg-green-600 transition-all duration-300 text-white font-semibold py-3 px-8 rounded-full shadow-md"
             >
               Send Message

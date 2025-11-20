@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit"
+import { showToast } from "../utils/utils";
 
 const initialState = { 
     items: [],
@@ -18,9 +19,11 @@ const cartSlice = createSlice({
             if(existingItem){
                 existingItem.quantity += 1;
                 existingItem.totalPrice += item?.price
+                showToast("Added successfully!", "success")
             }
             else{
                 state?.items?.push( { ...item,  quantity: 1, totalPrice: item?.price} )
+                showToast("Added successfully!", "success")
             }
             state.totalQuantity += 1
             state.totalPrice += item?.price
@@ -34,6 +37,7 @@ const cartSlice = createSlice({
                 state.totalQuantity -= existingItem?.quantity
                 state.totalPrice -= existingItem?.totalPrice
                 state.items = state?.items?.filter(i => i?.id !== id )
+                showToast("Item Removed!", "error")
             }
         },
 
@@ -66,6 +70,7 @@ const cartSlice = createSlice({
                 state.items = state?.items?.filter(i => i?.id !== id)
                 state.totalQuantity -= 1;
                 state.totalPrice -= item?.price
+                showToast("Item Removed!", "error")
             }
         },
         clearCart: (state) => {

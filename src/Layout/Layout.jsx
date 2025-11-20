@@ -6,6 +6,9 @@ import Footer from '../Components/Footer/Footer'
 function Layout() {
   const location = useLocation()
   const isAdminRoute = location.pathname.startsWith('/admin')
+  const isProfileRoute = location.pathname.startsWith('/profile')
+  console.log(isAdminRoute, isProfileRoute);
+  
 
   return (
     <div
@@ -13,11 +16,11 @@ function Layout() {
                  bg-white/10 backdrop-blur-lg border border-white/20 shadow-lg'
       style={{ backgroundColor: '#ffad768c' }}
     >
-      {!isAdminRoute && <Navbar />}
+      { !isProfileRoute && !isAdminRoute && <Navbar />}
       <main>
         <Outlet />
       </main>
-      {!isAdminRoute && <Footer />}
+      { !isProfileRoute && !isAdminRoute && <Footer />}
     </div>
   )
 }
