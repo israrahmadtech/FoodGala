@@ -1,13 +1,19 @@
 import Button from '../Button/Button'
 import dish from '../../assets/dish.png'
-import dish2 from '../../assets/dish2.png'
 import mint from '../../assets/mint.png'
 import mints3 from '../../assets/mints3.png'
 import HeroCard from '../HeroCard/HeroCard'
 import './Hero.css'
-import { dishes } from '../../data'
+import { items } from '../../data'
+import { useEffect } from 'react'
 
 function Hero() {
+    useEffect(() => {
+        localStorage.setItem('items', JSON.stringify(items))
+    }, [items])
+
+    const dishes = JSON.parse(localStorage.getItem('items')) || []
+
     return (
         <section id='hero' className='container mx-auto px-4 py-12 bg-brown-200'>
             <div className='flex items-center justify-between h-[45vw]'>
@@ -24,9 +30,9 @@ function Hero() {
                             </Button>
                         </a>
                         <a href="#booking">
-                        <Button styles={{ bg: '', border: 'border-1 border-white' }}>
-                            Reserve a Table
-                        </Button>
+                            <Button styles={{ bg: '', border: 'border-1 border-white' }}>
+                                Reserve a Table
+                            </Button>
                         </a>
                     </div>
                 </div>
@@ -43,7 +49,7 @@ function Hero() {
             </div>
             <div className="flex gap-5 flex-wrap justify-center">
                 {
-                    dishes?.slice(0, 4)?.map(dish => ( <HeroCard key={dish?.id} dish={dish}/> ))
+                    dishes?.slice(0, 4)?.map(dish => (<HeroCard key={dish?.id} dish={dish} />))
                 }
             </div>
         </section>

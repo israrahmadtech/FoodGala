@@ -26,7 +26,7 @@ function Contact() {
       const previousContacts = JSON.parse(localStorage.getItem("contacts")) || [];
 
       // Push new one
-      previousContacts.push(newContact);
+      previousContacts.unshift(newContact);
 
       // Save in localStorage
       localStorage.setItem("contacts", JSON.stringify(previousContacts));

@@ -1,126 +1,70 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Edit3, Trash2, User } from "lucide-react";
 import Pagination from "../../Components/Pagination/Pagination";
 
 function AdminUsers() {
-  const [users, setUsers] = useState([
-    {
-      id: 1,
-      name: "Ahmad Khan",
-      email: "ahmad.khan@example.com",
-      phone: "+92 312 4567890",
-      role: "Admin",
-      joined: "2025-08-15",
-      image: "/images/user1.png",
-    },
-    {
-      id: 2,
-      name: "Bilal Afridi",
-      email: "bilal.afridi@example.com",
-      phone: "+92 333 9876543",
-      role: "Customer",
-      joined: "2025-09-20",
-      image: "/images/user2.png",
-    },
-    {
-      id: 3,
-      name: "Ali Rehman",
-      email: "ali.rehman@example.com",
-      phone: "+92 310 5566778",
-      role: "Customer",
-      joined: "2025-10-02",
-      image: "/images/user3.png",
-    },
-    {
-      id: 4,
-      name: "Zeeshan Khan",
-      email: "zeeshan.k@example.com",
-      phone: "+92 314 9998887",
-      role: "Customer",
-      joined: "2025-10-25",
-      image: "/images/user4.png",
-    },
-    {
-      id: 5,
-      name: "Hamza Ali",
-      email: "hamza.ali@example.com",
-      phone: "+92 321 4455667",
-      role: "Customer",
-      joined: "2025-09-12",
-      image: "/images/user5.png",
-    },
-    {
-      id: 6,
-      name: "Asad Mehmood",
-      email: "asad.mehmood@example.com",
-      phone: "+92 344 7788990",
-      role: "Customer",
-      joined: "2025-09-18",
-      image: "/images/user6.png",
-    },
-    {
-      id: 7,
-      name: "Fahad Iqbal",
-      email: "fahad.iqbal@example.com",
-      phone: "+92 336 1234567",
-      role: "Customer",
-      joined: "2025-10-05",
-      image: "/images/user7.png",
-    },
-    {
-      id: 8,
-      name: "Usman Tariq",
-      email: "usman.tariq@example.com",
-      phone: "+92 332 9988776",
-      role: "Customer",
-      joined: "2025-10-12",
-      image: "/images/user8.png",
-    },
-    {
-      id: 9,
-      name: "Shoaib Khan",
-      email: "shoaib.k@example.com",
-      phone: "+92 333 6677889",
-      role: "Customer",
-      joined: "2025-10-25",
-      image: "/images/user9.png",
-    },
-    {
-      id: 10,
-      name: "Zubair Ahmed",
-      email: "zubair.ahmed@example.com",
-      phone: "+92 315 5566778",
-      role: "Customer",
-      joined: "2025-11-01",
-      image: "/images/user10.png",
-    },
-  ]);
+  const [users, setUsers] = useState(() => {
+    const saved = JSON.parse(localStorage.getItem("allUsers")) || [];
+    return saved.map((u) => ({
+      id: u.id || crypto.randomUUID(),
+      name: u.name,
+      email: u.email,
+      password: u.password,
+      image: u.image || null,
+    }));
+  });
 
+  useEffect(() => {
+    localStorage.setItem("allUsers", JSON.stringify(users));
+  }, [users]);
+
+  // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const usersPerPage = 8;
-
-  // ✅ Pagination logic
   const totalPages = Math.ceil(users.length / usersPerPage);
   const startIndex = (currentPage - 1) * usersPerPage;
   const currentUsers = users.slice(startIndex, startIndex + usersPerPage);
 
+  // Modal states
+  const [showModal, setShowModal] = useState(false);
+  const [editData, setEditData] = useState(null);
+
   const handleEdit = (id) => {
-    alert(`Edit user with ID: ${id}`);
+    const userToEdit = users.find((u) => u.id === id);
+    setEditData(userToEdit);
+    setShowModal(true);
   };
 
   const handleRemove = (id) => {
     setUsers(users.filter((user) => user.id !== id));
   };
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const form = e.target;
+    const name = form.name.value.trim();
+    const email = form.email.value.trim();
+    const password = form.password.value.trim();
+
+    const updatedUser = {
+      ...editData,
+      name,
+      email,
+      password,
+    };
+
+    setUsers(users.map((u) => (u.id === editData.id ? updatedUser : u)));
+
+    setShowModal(false);
+    setEditData(null);
+  };
+
+
   return (
-    <section
-      id="admin-users"
-      className="bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6"
-    >
-      {/* Header */}
+    <section className="bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6">
       <h2 className="text-xl font-semibold text-brown mb-6">Users</h2>
 
-      {/* Users Grid */}
       {currentUsers.length === 0 ? (
         <p className="text-brown text-center">No users available.</p>
       ) : (
@@ -129,8 +73,9 @@ function AdminUsers() {
             {currentUsers.map((user) => (
               <div
                 key={user.id}
-                className="bg-[#ffebdfad] hover:bg-white/70 transition-all rounded-4xl shadow-md p-6 flex flex-col items-center text-center relative overflow-hidden"
+                className="bg-[#ffebdfad] hover:bg-white/70 transition-all rounded-4xl shadow-md p-6 flex flex-col items-center text-center"
               >
+                {/* Profile Image OR Default Icon */}
                 {user.image ? (
                   <img
                     src={user.image}
@@ -143,18 +88,9 @@ function AdminUsers() {
                   </div>
                 )}
 
-                <h3 className="text-brown text-lg font-semibold">{user.name}</h3>
-                <p className="text-sm text-brown/80">{user.email}</p>
-                <p className="text-sm text-brown/70">{user.phone}</p>
-                <p
-                  className={`mt-2 text-sm font-medium ${user.role === "Admin" ? "text-green" : "text-brown"
-                    }`}
-                >
-                  {user.role}
-                </p>
-                <p className="text-xs text-brown/60 mt-1">
-                  Joined: {user.joined}
-                </p>
+                <h3 className="text-brown text-lg font-semibold">{user?.name}</h3>
+                <p className="text-sm text-brown/80">{user?.email}</p>
+                <p className="text-sm text-brown/80">{user?.password}</p>
 
                 <div className="flex justify-center gap-2 mt-5 w-full">
                   <button
@@ -163,6 +99,7 @@ function AdminUsers() {
                   >
                     <Edit3 size={16} /> Edit
                   </button>
+
                   <button
                     onClick={() => handleRemove(user.id)}
                     className="flex items-center justify-center gap-1 bg-brown text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all w-[48%]"
@@ -174,7 +111,6 @@ function AdminUsers() {
             ))}
           </div>
 
-          {/* ✅ Pagination Component */}
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
@@ -182,6 +118,66 @@ function AdminUsers() {
           />
         </>
       )}
+
+      {/* ================== Modal =================== */}
+      {showModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl relative">
+            <h2 className="text-xl font-semibold text-brown mb-4">
+              Edit User
+            </h2>
+
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <input
+                name="name"
+                type="text"
+                placeholder="Full Name"
+                defaultValue={editData?.name || ""}
+                className="p-3 border rounded-lg outline-none focus:border-green-500"
+                required
+              />
+
+              <input
+                name="email"
+                type="email"
+                placeholder="Email"
+                defaultValue={editData?.email || ""}
+                className="p-3 border rounded-lg outline-none focus:border-green-500"
+                required
+              />
+
+              {/* 🔐 PASSWORD FIELD */}
+              <input
+                name="password"
+                type="text"
+                placeholder="Password"
+                defaultValue={editData?.password || ""}
+                className="p-3 border rounded-lg outline-none focus:border-green-500"
+                required
+              />
+
+              <div className="flex justify-end gap-3 mt-4">
+                <button
+                  type="button"
+                  className="px-4 py-2 rounded-lg bg-gray-300 hover:bg-gray-400"
+                  onClick={() => setShowModal(false)}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-lg bg-green text-white hover:opacity-90"
+                >
+                  Save
+                </button>
+              </div>
+            </form>
+
+          </div>
+        </div>
+      )}
+      {/* ============================================ */}
     </section>
   );
 }

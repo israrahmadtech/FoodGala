@@ -6,9 +6,7 @@ import Footer from '../Components/Footer/Footer'
 function Layout() {
   const location = useLocation()
   const isAdminRoute = location.pathname.startsWith('/admin')
-  const isProfileRoute = location.pathname.startsWith('/profile')
-  console.log(isAdminRoute, isProfileRoute);
-  
+  const isProfileRoute = location.pathname.startsWith('/profile')  
 
   return (
     <div

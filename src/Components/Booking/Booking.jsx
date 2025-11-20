@@ -27,7 +27,7 @@ function Booking() {
         const savedBookings = JSON.parse(localStorage.getItem("bookings")) || [];
 
         // Add new booking
-        savedBookings.push(newBooking);
+        savedBookings.unshift(newBooking);
 
         // Save back to localStorage
         localStorage.setItem("bookings", JSON.stringify(savedBookings));

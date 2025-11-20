@@ -2,11 +2,16 @@ import { Package, ShoppingBag, Users, ClipboardList } from "lucide-react";
 import AdminOrders from "./AdminOrders";
 
 export default function Dashboard() {
+  const orders = JSON.parse(localStorage.getItem('orders')) || []
+  const bookings = JSON.parse(localStorage.getItem('bookings')) || []
+  const items = JSON.parse(localStorage.getItem('items')) || []
+  const users = JSON.parse(localStorage.getItem('allUsers')) || []
+
   const stats = [
-    { label: "Orders", value: 128, icon: <ClipboardList className="w-6 h-6 text-white" />, color: "bg-green-600" },
-    { label: "Bookings", value: 54, icon: <ShoppingBag className="w-6 h-6 text-white" />, color: "bg-yellow-500" },
-    { label: "Products", value: 32, icon: <Package className="w-6 h-6 text-white" />, color: "bg-blue-500" },
-    { label: "Users", value: 76, icon: <Users className="w-6 h-6 text-white" />, color: "bg-purple-500" },
+    { label: "Orders", value: orders?.length, icon: <ClipboardList className="w-6 h-6 text-white" />, color: "bg-green-600" },
+    { label: "Bookings", value: bookings?.length, icon: <ShoppingBag className="w-6 h-6 text-white" />, color: "bg-yellow-500" },
+    { label: "Items", value: items?.length, icon: <Package className="w-6 h-6 text-white" />, color: "bg-blue-500" },
+    { label: "Users", value: users?.length, icon: <Users className="w-6 h-6 text-white" />, color: "bg-purple-500" },
   ];
 
   return (

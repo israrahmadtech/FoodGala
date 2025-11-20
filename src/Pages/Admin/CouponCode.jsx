@@ -7,10 +7,6 @@ function CouponCode() {
     const [showModal, setShowModal] = useState(false);
     const [editData, setEditData] = useState(null);
 
-    // Pagination
-    const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 6;
-
     // Load coupons once
     useEffect(() => {
         const saved = JSON.parse(localStorage.getItem("coupons")) || [];
@@ -58,13 +54,16 @@ function CouponCode() {
             setCoupons(updated);
         } else {
             // Add Mode
-            setCoupons([...coupons, newData]);
+            setCoupons([newData, ...coupons]);
         }
 
         setShowModal(false);
     };
 
     // Pagination Logic
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 6;
+    
     const totalPages = Math.ceil(coupons.length / itemsPerPage);
     const startIndex = (currentPage - 1) * itemsPerPage;
     const paginatedCoupons = coupons.slice(startIndex, startIndex + itemsPerPage);

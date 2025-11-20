@@ -64,7 +64,7 @@ export default function Checkout() {
 
     // Save to LocalStorage
     const prevOrders = JSON.parse(localStorage.getItem("orders")) || [];
-    prevOrders.push(newOrder);
+    prevOrders.unshift(newOrder);
 
     localStorage.setItem("orders", JSON.stringify(prevOrders));
 

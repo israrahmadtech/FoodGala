@@ -2,13 +2,17 @@ import MenuCard from '../../Components/MenuCard/MenuCard'
 import Button from '../../Components/Button/Button'
 import { Link, useLocation } from 'react-router-dom'
 import './Menu.css'
-import { dishes } from '../../data'
+import { items } from '../../data'
+import { useEffect } from 'react'
 
 function Menu() {
-  const location = useLocation()
-  console.log();
-  
+  const location = useLocation();
+  useEffect(() => {
+    localStorage.setItem('items', JSON.stringify(items))
+  }, [items])
 
+  const dishes = JSON.parse(localStorage.getItem('items'))
+  
   return (
     <section id='menu' className='container py-15 overflow-x-hidden'>
       <div className='text-center'>

@@ -23,9 +23,10 @@ function NewsLetter() {
             id: Date.now(),
             email
         };
+        savedSubscribers.unshift(newSubscriber)
 
         // --- save in localStorage
-        localStorage.setItem("subscribers", JSON.stringify([...savedSubscribers, newSubscriber]));
+        localStorage.setItem("subscribers", JSON.stringify(savedSubscribers));
 
         toast.success("Subscribed Successfully!");
         setEmail("");

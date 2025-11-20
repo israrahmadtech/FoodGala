@@ -26,8 +26,8 @@ function Navbar() {
                 <nav className={showMenu ? 'showMenu' : ''}>
                     <ul className='flex gap-10 text-xl items-center'>
                         {
-                            links?.map(({ path, label }) => (
-                                <li>
+                            links?.map(({ path, label }, index) => (
+                                <li key={"list-" + index}>
                                     <NavLink onClick={() => setShowMenu(false)} to={path}>{label}</NavLink>
                                 </li>
                             ))

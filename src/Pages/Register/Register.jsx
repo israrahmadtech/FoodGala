@@ -24,7 +24,7 @@ function Register() {
         
         if(!isUserExists){
             const user = {name: name.value, email: email.value, password: password.value}
-            allUsers?.push(user)
+            allUsers?.unshift(user)
             saveAllUsers(allUsers)
             toast.success('Accound created successfully!')
             navigate('/login')

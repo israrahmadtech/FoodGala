@@ -11,7 +11,7 @@ import dish9 from './assets/dish9.png'
 import dish10 from './assets/dish10.png'
 import dish11 from './assets/dish11.png'
 
-export const dishes = [
+export const items = [
     {
         id: crypto.randomUUID(),
         name: "Chicken Biryani",
