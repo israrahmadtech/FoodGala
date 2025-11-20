@@ -21,11 +21,19 @@ import Register from './Pages/Register/Register'
 import Login from './Pages/Login/Login'
 import NotFound from './Pages/NotFound/NotFound'
 import RedirectIfAuthenticated from './RedirectIfAuthenticated/RedirectIfAuthenticated'
+import { Toaster } from 'react-hot-toast'
+import Profile from './Pages/Profile/Profile'
+import ProfileInfo from './Pages/Profile/ProfileInfo'
+import Wishlist from './Pages/Profile/Wishlist'
+import Settings from './Pages/Profile/Settings'
+import CouponCode from './Pages/Admin/CouponCode'
+import BankDetails from './Pages/BankDetails/BankDetails'
 
 function App() {
 
   return (
     <>
+      <Toaster position="top-right" reverseOrder={false} containerStyle={{ zIndex: 10000000 }} />
       <Routes>
         <Route element={<Layout />}>
           <Route path='/' element={<Home />} />
@@ -35,6 +43,7 @@ function App() {
           <Route path='/contact' element={<Contact />} />
           <Route path='/cart' element={<Cart />} />
           <Route path='/checkout' element={<Checkout />} />
+          <Route path='bank-details' element={<BankDetails />} />
           <Route path='/admin' element={<AdminPannel />}>
             <Route index element={<AdminLogin />} />
             <Route path='dashboard' element={<Dashboard />} />
@@ -44,6 +53,12 @@ function App() {
             <Route path='contacts' element={<AdminContacts />} />
             <Route path='blogs' element={<AdminBlogs />} />
             <Route path='newsletter' element={<AdminNewsletter />} />
+            <Route path='coupons' element={<CouponCode />} />
+          </Route>
+          <Route path='/profile' element={<Profile />}>
+            <Route index element={<ProfileInfo />} />
+            <Route path='wishlist' element={<Wishlist />} />
+            <Route path='settings' element={<Settings />} />
           </Route>
         </Route>
         <Route element={<RedirectIfAuthenticated />}>

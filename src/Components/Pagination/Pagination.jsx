@@ -17,8 +17,8 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
                     key={index + 1}
                     onClick={() => onPageChange(index + 1)}
                     className={`px-3 py-1 rounded-md border border-white/40 ${currentPage === index + 1
-                            ? "bg-white text-gray-900 font-semibold"
-                            : "bg-white/50 hover:bg-white/70"
+                        ? "bg-white text-gray-900 font-semibold"
+                        : "bg-white/50 hover:bg-white/70"
                         }`}
                 >
                     {index + 1}
@@ -33,7 +33,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
             >
                 Next
             </button>
-        </div>
+        </div >
     );
 }
 

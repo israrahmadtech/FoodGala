@@ -30,7 +30,7 @@ function Footer() {
                 </div>
                 <div>
                     <h3 className='text-3xl'>Address</h3>
-                    <p className='max-w-60 text-lg text-[#ccc] mt-4'>Lorem ipsum dolor sit amet, consectetur adipisicing.</p>
+                    <p className='max-w-60 text-lg text-[#ddd] mt-4'>SMIT Peshawar — Opposite Jan’s Deli, University Town, Peshawar, Khyber Pakhtunkhwa.</p>
                 </div>
             </div>
             <div className='border-t-[2px] border-dashed text-center mt-5 pt-3'>

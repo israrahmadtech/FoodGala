@@ -1,6 +1,7 @@
 import { Mail, Lock } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import { getUser } from "../../utils/utils";
+import toast from "react-hot-toast";
 
 function Login() {
     const navigate = useNavigate();
@@ -10,7 +11,7 @@ function Login() {
         const { email, password } = e.target;
 
         if (!email.value || !password.value) {
-            alert("⚠️ Please fill all fields!");
+            toast.error('Please fill all fields!')
             return;
         }
 
@@ -18,10 +19,10 @@ function Login() {
 
         if (existingUser && existingUser.password === password.value) {
             localStorage.setItem('emailToken', JSON.stringify(existingUser?.email))
-            alert("✅ Login successful!");
+            toast.success('Login successfully!')
             navigate("/");
         } else {
-            alert("❌ Invalid email or password!");
+            toast.error('Invalid email or password!')
         }
     };
 

@@ -2,53 +2,7 @@ import { useState } from "react";
 import Pagination from "../../Components/Pagination/Pagination";
 
 function AdminBooking() {
-  const bookings = [
-    {
-      id: 1,
-      name: "Ahmad Khan",
-      phone: "+92 312 4567890",
-      persons: "2 Persons",
-      date: "2025-11-05",
-      time: "19:30",
-      request: "Window side table please",
-    },
-    {
-      id: 2,
-      name: "Bilal Afridi",
-      phone: "+92 333 9876543",
-      persons: "4 Persons",
-      date: "2025-11-06",
-      time: "20:00",
-      request: "Birthday dinner setup",
-    },
-    {
-      id: 3,
-      name: "Ali Rehman",
-      phone: "+92 310 5566778",
-      persons: "3 Persons",
-      date: "2025-11-07",
-      time: "21:15",
-      request: "Quiet corner if possible",
-    },
-    {
-      id: 4,
-      name: "Sami Ullah",
-      phone: "+92 300 1234567",
-      persons: "5 Persons",
-      date: "2025-11-08",
-      time: "18:45",
-      request: "Anniversary dinner setup",
-    },
-    {
-      id: 5,
-      name: "Zeeshan Khan",
-      phone: "+92 321 7654321",
-      persons: "2 Persons",
-      date: "2025-11-09",
-      time: "21:00",
-      request: "",
-    },
-  ];
+  const bookings = JSON.parse(localStorage.getItem('bookings')) || []
 
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 4;
