@@ -1,15 +1,54 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function ProfileInfo() {
-    // Local state for editable fields
-    const [name, setName] = useState("John Doe");
-    const [email, setEmail] = useState("john@example.com");
-    const [phone, setPhone] = useState("aaa000");
+
+    //  Load Current User Data
+    const emailToken = localStorage.getItem("emailToken");
+    const allUsers = JSON.parse(localStorage.getItem("allUsers")) || [];
+
+    const [loggedUser, setLoggedUser] = useState(null);
+    useEffect(() => {
+        const user = allUsers.find(u => u.email === emailToken);
+        setLoggedUser(user);
+    }, []);
+
+    //  Local states
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
     const [isEditing, setIsEditing] = useState(false);
 
+    //  Load data when component mounts
+    useEffect(() => {
+        if (loggedUser) {
+            setName(loggedUser?.name);
+            setEmail(loggedUser?.email);
+            setPassword(loggedUser?.password);
+        }
+    }, [loggedUser]);
+
+    //  Save Updated Data
     const handleSave = () => {
-        console.log("Saved:", { name, email, phone });
+        const updatedUser = {
+            name,
+            email,
+            password
+        };
+
+        // Update allUsers array
+        const updatedUsers = allUsers.map(u =>
+            u.email === emailToken ? updatedUser : u
+        );
+
+        localStorage.setItem("allUsers", JSON.stringify(updatedUsers));
+
+        // Also update the currentUser token if email changed
+        if (email !== emailToken) {
+            localStorage.setItem("emailToken", email);
+        }
+
         setIsEditing(false);
+        console.log("Updated user saved!", updatedUser);
     };
 
     return (
@@ -17,6 +56,7 @@ export default function ProfileInfo() {
             <h1 className="text-2xl font-semibold text-brown">Profile Info</h1>
 
             <div className="flex flex-col gap-4 bg-white/30 backdrop-blur-md p-6 rounded-2xl border border-white/30 shadow-md">
+
                 {/* Name */}
                 <div className="flex flex-col">
                     <label className="text-sm font-medium text-gray-700">Name</label>
@@ -47,18 +87,18 @@ export default function ProfileInfo() {
                     )}
                 </div>
 
-                {/* Phone */}
+                {/* Password */}
                 <div className="flex flex-col">
                     <label className="text-sm font-medium text-gray-700">Password</label>
                     {isEditing ? (
                         <input
                             type="password"
-                            value={phone}
-                            onChange={(e) => setPhone(e.target.value)}
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
                             className="mt-1 p-2 border rounded-lg outline-none focus:border-green-500"
                         />
                     ) : (
-                        <p className="mt-1 text-gray-800">{phone}</p>
+                        <p className="mt-1 text-gray-800">{password}</p>
                     )}
                 </div>
 

@@ -1,74 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus, Edit, Trash2, Calendar, User } from "lucide-react";
 import Pagination from "../../Components/Pagination/Pagination";
 
 function AdminBlogs() {
-  const [blogs, setBlogs] = useState([
-    {
-      id: 1,
-      title: "10 Homemade Recipes to Try This Weekend",
-      desc: "Discover simple yet delicious homemade recipes that bring comfort and flavor to your table.",
-      author: "Chef Adeel",
-      date: "Nov 1, 2025",
-      image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836",
-    },
-    {
-      id: 2,
-      title: "How to Make the Perfect Burger at Home",
-      desc: "Learn the secrets behind juicy, flavorful burgers with crispy buns and homemade sauces.",
-      author: "Chef Bilal",
-      date: "Oct 28, 2025",
-      image: "https://images.unsplash.com/photo-1550547660-d9450f859349",
-    },
-    {
-      id: 3,
-      title: "Top 5 Pasta Dishes to Cook Like a Pro",
-      desc: "A curated list of creamy and spicy pasta dishes every food lover must try.",
-      author: "Chef Hina",
-      date: "Oct 22, 2025",
-      image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836",
-    },
-    {
-      id: 4,
-      title: "Healthy Breakfast Ideas for Busy Mornings",
-      desc: "Kickstart your day with nutritious yet quick breakfast options.",
-      author: "Chef Zara",
-      date: "Oct 10, 2025",
-      image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836",
-    },
-    {
-      id: 5,
-      title: "5 Creative Ways to Use Leftover Food",
-      desc: "Turn leftovers into delicious new meals with these clever ideas.",
-      author: "Chef Danish",
-      date: "Sep 29, 2025",
-      image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836",
-    },
-    {
-      id: 6,
-      title: "How to Bake Perfect Cookies Every Time",
-      desc: "Master the art of baking soft, chewy cookies that melt in your mouth.",
-      author: "Chef Adeel",
-      date: "Sep 14, 2025",
-      image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836",
-    },
-    {
-      id: 7,
-      title: "Exploring the World of Spices",
-      desc: "Uncover the flavors and health benefits of spices from around the globe.",
-      author: "Chef Bilal",
-      date: "Aug 30, 2025",
-      image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836",
-    },
-    {
-      id: 8,
-      title: "Exploring the World of Spices",
-      desc: "Uncover the flavors and health benefits of spices from around the globe.",
-      author: "Chef Bilal",
-      date: "Aug 30, 2025",
-      image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836",
-    },
-  ]);
+  const [blogs, setBlogs] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+  const [editData, setEditData] = useState(null);
+
+  useEffect(() => {
+    const saved = JSON.parse(localStorage.getItem("blogs")) || [];
+    setBlogs(saved);
+  }, []);
 
   // Pagination setup
   const [currentPage, setCurrentPage] = useState(1);
@@ -78,15 +20,58 @@ function AdminBlogs() {
   const startIndex = (currentPage - 1) * itemsPerPage;
   const currentBlogs = blogs.slice(startIndex, startIndex + itemsPerPage);
 
-  // Handlers
-  const handleEdit = (id) => alert(`Editing blog ID: ${id}`);
-  const handleDelete = (id) => setBlogs(blogs.filter((b) => b.id !== id));
-  const handleAdd = () => alert("Add new blog");
+  // Open Add Popup
+  const handleAdd = () => {
+    setEditData(null);
+    setShowModal(true);
+  };
+
+  // Open Edit Popup
+  const handleEdit = (blog) => {
+    setEditData(blog);
+    setShowModal(true);
+  };
+
+  // Delete Blog
+  const handleDelete = (id) => {
+    const filtered = blogs.filter((b) => b.id !== id);
+    setBlogs(filtered);
+    localStorage.setItem("blogs", JSON.stringify(filtered));
+  };
+
+  // Submit Add / Edit
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const form = new FormData(e.target);
+    const newBlog = {
+      id: editData ? editData.id : Date.now(),
+      title: form.get("title"),
+      image: form.get("image"),
+      desc: form.get("desc"),
+      author: form.get("author"),
+      date: form.get("date"),
+    };
+
+    let updatedBlogs;
+
+    if (editData) {
+      updatedBlogs = blogs.map((b) => (b.id === editData.id ? newBlog : b));
+    } else {
+      updatedBlogs = [newBlog, ...blogs];
+    }
+
+    setBlogs(updatedBlogs);
+    localStorage.setItem("blogs", JSON.stringify(updatedBlogs));
+
+    setShowModal(false);
+    setEditData(null);
+  };
 
   return (
     <section
       id="admin-blogs"
-      className="bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6"
+      className="bg-white/40 min-h-[70vh] backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6"
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
@@ -134,7 +119,7 @@ function AdminBlogs() {
 
                 <div className="flex justify-end gap-2 mt-auto">
                   <button
-                    onClick={() => handleEdit(blog.id)}
+                    onClick={() => handleEdit(blog)}
                     className="flex items-center gap-1 bg-green text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all"
                   >
                     <Edit size={16} /> Edit
@@ -159,6 +144,79 @@ function AdminBlogs() {
             />
           </div>
         </>
+      )}
+
+      {/* Modal */}
+      {showModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl relative">
+            <h2 className="text-xl font-semibold text-brown mb-4">
+              {editData ? "Edit Blog" : "Add Blog"}
+            </h2>
+
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <input
+                name="title"
+                type="text"
+                placeholder="Blog Title"
+                defaultValue={editData?.title || ""}
+                className="p-3 border rounded-lg outline-none focus:border-green-500"
+                required
+              />
+
+              <input
+                name="image"
+                type="text"
+                placeholder="Image URL"
+                defaultValue={editData?.image || ""}
+                className="p-3 border rounded-lg outline-none focus:border-green-500"
+                required
+              />
+
+              <textarea
+                name="desc"
+                placeholder="Blog Description"
+                defaultValue={editData?.desc || ""}
+                className="p-3 border rounded-lg outline-none focus:border-green-500 h-24"
+                required
+              />
+
+              <input
+                name="author"
+                type="text"
+                placeholder="Author"
+                defaultValue={editData?.author || ""}
+                className="p-3 border rounded-lg outline-none focus:border-green-500"
+                required
+              />
+
+              <input
+                name="date"
+                type="date"
+                defaultValue={editData?.date || ""}
+                className="p-3 border rounded-lg outline-none focus:border-green-500"
+                required
+              />
+
+              <div className="flex justify-end gap-3 mt-4">
+                <button
+                  type="button"
+                  className="px-4 py-2 rounded-lg bg-gray-300 hover:bg-gray-400"
+                  onClick={() => setShowModal(false)}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-lg bg-green text-white hover:opacity-90"
+                >
+                  {editData ? "Save" : "Add"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </section>
   );
