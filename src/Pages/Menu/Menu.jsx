@@ -2,12 +2,9 @@ import MenuCard from '../../Components/MenuCard/MenuCard'
 import Button from '../../Components/Button/Button'
 import { Link, useLocation } from 'react-router-dom'
 import './Menu.css'
-import { items } from '../../data'
-import { useEffect } from 'react'
 
 function Menu() {
   const location = useLocation();
-  localStorage.setItem('items', JSON.stringify(items))
 
   const dishes = JSON.parse(localStorage.getItem('items'))
 

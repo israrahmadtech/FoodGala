@@ -72,6 +72,7 @@ export default function Checkout() {
 
     // navigate to success page
     if (paymentMethod === "bank") navigate('/bank-details')
+      else navigate('/order-success')
   };
 
   return (

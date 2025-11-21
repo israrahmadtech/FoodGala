@@ -1,6 +1,8 @@
 import chef1 from '../../assets/chef2.jpg'
 import chef2 from '../../assets/chef3.avif'
 import chef3 from '../../assets/chef4.jpg'
+import NewsLetter from '../../Components/NewsLetter/NewsLetter'
+import TeamCard from '../../Components/TeamCard/TeamCard'
 
 function About() {
   return (

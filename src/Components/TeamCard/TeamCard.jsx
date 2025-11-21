@@ -1,24 +1,35 @@
-import React from 'react'
-
-function TeamCard({ imageSrc, title }) {
+function TeamCard({ chef, scrollRight, scrollLeft }) {
+    const { imageSrc, name, role, description } = chef
     return (
-        <div className="bg-beige-200 rounded-4xl py-3 shadow-md overflow-hidden flex items-center bg-[#dccdc4]">
-            <img src={imageSrc} alt={title} className="w-30 h-30 m-5 object-cover rounded-full" />
+        <div className="min-w-[100%] snap-start bg-[#ffebdfad] rounded-4xl py-3 shadow-md flex items-center relative">
+
+            {/* IMAGE: mobile pe choti */}
+            <img
+                src={imageSrc}
+                alt={name}
+                className="w-20 h-20 sm:w-30 sm:h-30 m-3 object-cover rounded-full"
+            />
+
+            {/* TEXT AREA: mobile pe font choti */}
             <div className="p-2 text-brown">
-                <h3 className='text-xl'>Jhon Doe</h3>
-                <p className='text-brown-300'>Kitchen Porter</p>
-                <p className='mt-3 font-medium'>Lorem ipsum dolor sit amet consectetur adipisicing elit. Harum consequuntur hic blanditiis atque debitis! Id?</p>
-                <div className="text-end mt-5 mb-2 pe-3">
-                    <button className="me-3 text-brown text-xl transition-colors duration-300">
-                        <i className="fa-solid fa-arrow-left"></i>
-                    </button>
-                    <button className="text-brown text-xl transition-colors duration-300">
-                        <i className="fa-solid fa-arrow-right"></i>
-                    </button>
-                </div>
+                <h3 className='text-lg sm:text-xl'>{name}</h3>
+                <p className='text-brown-300 text-sm sm:text-base'>{role}</p>
+                <p className='mt-3 mb-10 font-medium text-sm sm:text-base'>
+                    {description?.slice(0, 86)}...
+                </p>
+            </div>
+
+            {/* BUTTONS: mobile pe thore chote */}
+            <div className="flex justify-end gap-2 sm:gap-3 mb-4 pe-3 absolute right-3 sm:right-5 bottom-0">
+                <button onClick={scrollLeft} className="text-white text-xl sm:text-2xl">
+                    <i className="fa-solid fa-arrow-left"></i>
+                </button>
+                <button onClick={scrollRight} className="text-white text-xl sm:text-2xl">
+                    <i className="fa-solid fa-arrow-right"></i>
+                </button>
             </div>
         </div>
     )
 }
 
-export default TeamCard
+export default TeamCard;

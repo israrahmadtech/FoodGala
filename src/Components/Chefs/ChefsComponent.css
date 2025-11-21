@@ -1,6 +1,14 @@
 #chefs h2 {
     font-size: clamp(2rem, calc(3vw), 3rem);
 }
+.team-cards::-webkit-scrollbar {
+    display: none;
+}
+.team-cards {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    /* color: #ffd8bfcc; */
+}
 
 @media (max-width: 1250px) {
     #chefs h2 {

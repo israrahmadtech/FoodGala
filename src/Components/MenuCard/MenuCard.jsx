@@ -1,4 +1,4 @@
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import './MenuCard.css'
 import { ShoppingCart, Star } from "lucide-react";
 import { addToCart } from '../../RTK/cartSlice';
@@ -6,7 +6,7 @@ import { addToCart } from '../../RTK/cartSlice';
 function MenuCard({ dish }) {
     const dispatch = useDispatch()
     return (
-        <div className="menu-card bg-beige-200 rounded-4xl shadow-md p-7 flex flex-col w-[350px] bg-[#ffebdfad]">
+        <div className="menu-card rounded-4xl shadow-md p-7 flex flex-col w-[350px] bg-[#ffebdfad]">
             <div className="image w-full relative scale-110 top-[-20%] overflow-x">
                 <img src={dish?.image} alt={dish?.name} className="w-full object-contain rounded-full relative scale-130"
                     style={{ filter: 'drop-shadow(0px 0px 5px rgba(0, 0, 0, 0.82))' }} />

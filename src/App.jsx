@@ -28,9 +28,13 @@ import Wishlist from './Pages/Profile/Wishlist'
 import Settings from './Pages/Profile/Settings'
 import CouponCode from './Pages/Admin/CouponCode'
 import BankDetails from './Pages/BankDetails/BankDetails'
+import OrderSuccess from './Pages/OrderSuccess/OrderSuccess'
+import { items } from './data'
+import { blogs } from './blogs'
 
 function App() {
-
+  localStorage.setItem('items', JSON.stringify(items))
+  localStorage.setItem('blogs', JSON.stringify(blogs))
   return (
     <>
       <Toaster position="top-right" reverseOrder={false} containerStyle={{ zIndex: 10000000 }} />
@@ -44,6 +48,7 @@ function App() {
           <Route path='/cart' element={<Cart />} />
           <Route path='/checkout' element={<Checkout />} />
           <Route path='bank-details' element={<BankDetails />} />
+          <Route path='order-success' element={<OrderSuccess />} />
           <Route path='/admin' element={<AdminPannel />}>
             <Route index element={<AdminLogin />} />
             <Route path='dashboard' element={<Dashboard />} />

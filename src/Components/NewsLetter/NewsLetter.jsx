@@ -39,7 +39,6 @@ function NewsLetter() {
                     <h2 className='text-5xl font-bold relative z-1'>Subscribe our newsletter</h2>
                     <p className='my-5 max-w-[500px] text-gray-600'>Lorem ipsum dolor sit, amet consectetur adipisicing elit.</p>
 
-                    {/* 👇 Add handleSubmit here */}
                     <form onSubmit={handleSubmit} className='flex gap-5 mt-25'>
                         <input
                             type="email"
