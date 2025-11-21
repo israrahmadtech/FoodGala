@@ -7,8 +7,10 @@ function MenuCard({ dish }) {
     const dispatch = useDispatch()
     return (
         <div className="menu-card bg-beige-200 rounded-4xl shadow-md p-7 flex flex-col w-[350px] bg-[#ffebdfad]">
-            <img src={dish?.image} alt={dish?.name} className="w-full object-contain rounded-full relative top-[-20%] scale-150"
-                style={{ filter: 'drop-shadow(0px 0px 5px rgba(0, 0, 0, 0.82))' }} />
+            <div className="image w-full relative scale-110 top-[-20%] overflow-x">
+                <img src={dish?.image} alt={dish?.name} className="w-full object-contain rounded-full relative scale-130"
+                    style={{ filter: 'drop-shadow(0px 0px 5px rgba(0, 0, 0, 0.82))' }} />
+            </div>
             <div className="content mt-[-30px]">
                 <div className='flex justify-between gap-3'>
                     <h3 className='text-brown text-xl font-semibold'>{dish?.name}</h3>

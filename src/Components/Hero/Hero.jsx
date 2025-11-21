@@ -8,9 +8,7 @@ import { items } from '../../data'
 import { useEffect } from 'react'
 
 function Hero() {
-    useEffect(() => {
-        localStorage.setItem('items', JSON.stringify(items))
-    }, [items])
+    localStorage.setItem('items', JSON.stringify(items))
 
     const dishes = JSON.parse(localStorage.getItem('items')) || []
 
