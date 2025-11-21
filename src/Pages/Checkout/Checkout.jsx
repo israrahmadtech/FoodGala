@@ -71,60 +71,66 @@ export default function Checkout() {
     toast.success("Order placed successfully!");
 
     // navigate to success page
-    if(paymentMethod === "bank") navigate('/bank-details')
+    if (paymentMethod === "bank") navigate('/bank-details')
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row justify-center items-start gap-8 py-16 px-6">
+    <div className="min-h-screen flex flex-col lg:flex-row justify-center items-start gap-6 lg:gap-8 py-10 px-4 sm:px-6 w-full overflow-x-hidden">
+
       {/* Checkout Form */}
-      <form onSubmit={handleOrder} className="w-full max-w-lg bg-[#ffebdfad] p-8 rounded-3xl shadow-md flex-1">
-        <h1 className="text-3xl font-semibold text-brown mb-8 text-center">Checkout</h1>
+      <form
+        onSubmit={handleOrder}
+        className="w-full max-w-md sm:max-w-lg bg-[#ffebdfad] p-5 sm:p-8 rounded-3xl shadow-md flex-1"
+      >
+        <h1 className="text-2xl sm:text-3xl font-semibold text-brown mb-6 sm:mb-8 text-center">
+          Checkout
+        </h1>
 
         {/* Customer Info */}
-        <div className="mb-6">
+        <div className="mb-5">
           <label className="block text-brown font-semibold mb-2">Full Name</label>
           <input
             type="text"
             name="fullName"
             placeholder="Enter your name"
-            className="w-full p-3 rounded-xl border border-brown/30 text-brown outline-none focus:border-green-500 placeholder:text-gray-500"
+            className="w-full p-3 rounded-xl border border-brown/30 text-brown outline-none focus:border-green-500 placeholder:text-gray-500 text-sm sm:text-base"
           />
         </div>
 
-        <div className="mb-6">
+        <div className="mb-5">
           <label className="block text-brown font-semibold mb-2">Email</label>
           <input
             type="email"
             name="email"
             placeholder="you@example.com"
-            className="w-full p-3 rounded-xl border border-brown/30 text-brown outline-none focus:border-green-500 placeholder:text-gray-500"
+            className="w-full p-3 rounded-xl border border-brown/30 text-brown outline-none focus:border-green-500 placeholder:text-gray-500 text-sm sm:text-base"
           />
         </div>
 
-        <div className="mb-6">
+        <div className="mb-5">
           <label className="block text-brown font-semibold mb-2">Mobile Number</label>
           <input
             type="tel"
             name="phone"
             placeholder="+92 3XX XXXXXXX"
-            className="w-full p-3 rounded-xl border border-brown/30 text-brown outline-none focus:border-green-500 placeholder:text-gray-500"
+            className="w-full p-3 rounded-xl border border-brown/30 text-brown outline-none focus:border-green-500 placeholder:text-gray-500 text-sm sm:text-base"
           />
         </div>
 
-        <div className="mb-6">
+        <div className="mb-5">
           <label className="block text-brown font-semibold mb-2">Address</label>
           <textarea
             name="address"
             placeholder="Delivery address"
             rows={3}
-            className="w-full resize-none p-3 rounded-xl border border-brown/30 text-brown outline-none focus:border-green-500 placeholder:text-gray-500"
+            className="w-full resize-none p-3 rounded-xl border border-brown/30 text-brown outline-none focus:border-green-500 placeholder:text-gray-500 text-sm sm:text-base"
           ></textarea>
         </div>
 
         {/* Payment Method */}
-        <div className="mb-6">
+        <div className="mb-5">
           <label className="block text-brown font-semibold mb-3">Payment Method</label>
-          <div className="flex gap-3">
+          <div className="flex flex-col sm:flex-row gap-3">
             <label className="flex items-center w-full gap-3 cursor-pointer bg-white/40 rounded-xl p-3 hover:bg-white/70 transition">
               <input
                 type="radio"
@@ -134,11 +140,11 @@ export default function Checkout() {
                 onChange={() => setPaymentMethod("bank")}
                 className="accent-brown"
               />
-              <CreditCard size={20} className="text-brown" />
-              <span className="text-brown font-medium">Bank Transfer</span>
+              <CreditCard size={18} className="text-brown" />
+              <span className="text-brown font-medium text-sm sm:text-base">Bank Transfer</span>
             </label>
 
-            <label className="flex w-full items-center gap-3 cursor-pointer bg-white/40 rounded-xl p-3 hover:bg-white/70 transition">
+            <label className="flex items-center w-full gap-3 cursor-pointer bg-white/40 rounded-xl p-3 hover:bg-white/70 transition">
               <input
                 type="radio"
                 name="payment"
@@ -147,52 +153,58 @@ export default function Checkout() {
                 onChange={() => setPaymentMethod("cod")}
                 className="accent-brown"
               />
-              <Truck size={20} className="text-brown" />
-              <span className="text-brown font-medium">Cash on Delivery</span>
+              <Truck size={18} className="text-brown" />
+              <span className="text-brown font-medium text-sm sm:text-base">Cash on Delivery</span>
             </label>
           </div>
         </div>
 
         <CouponCodeForm onApply={(coupon) => setAppliedCoupon(coupon)} />
 
-        {/* Confirm Button */}
         <button
           type="submit"
-          className="w-full py-3 mt-4 bg-brown text-white font-semibold rounded-full hover:bg-brown/90 transition"
+          className="w-full py-3 mt-4 bg-brown text-white font-semibold rounded-full hover:bg-brown/90 transition text-sm sm:text-base"
         >
           Confirm Order
         </button>
       </form>
 
       {/* Order Summary */}
-      <div className="w-full max-w-md bg-[#ffebdfad] p-8 rounded-3xl shadow-md flex-1">
-        <h2 className="text-2xl font-semibold text-brown mb-6 text-center">Order Summary</h2>
+      <div className="w-full max-w-sm sm:max-w-md bg-[#ffebdfad] p-6 sm:p-8 rounded-3xl shadow-md flex-1">
+        <h2 className="text-xl sm:text-2xl font-semibold text-brown mb-6 text-center">
+          Order Summary
+        </h2>
 
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-4 sm:gap-5">
           {items.map((item) => (
-            <div key={item.id} className="flex items-center justify-between bg-white/40 p-3 rounded-xl">
-              <div className="flex items-center gap-4">
+            <div
+              key={item.id}
+              className="flex items-center justify-between bg-white/40 p-3 rounded-xl"
+            >
+              <div className="flex items-center gap-3 sm:gap-4">
                 <img
                   src={item.image}
                   alt={item.name}
-                  className="w-14 text-brown text-xs h-14 object-contain rounded-full"
-                  style={{ filter: "drop-shadow(0px 0px 5px rgba(0,0,0,0.3))" }}
+                  className="w-10 h-10 sm:w-14 sm:h-14 object-contain rounded-full"
+                  style={{ filter: 'drop-shadow(0px 0px 5px rgba(0,0,0,0.3))' }}
                 />
                 <div>
-                  <h3 className="text-brown font-semibold">{item.name}</h3>
-                  <p className="text-brown text-sm">Qty: {item.quantity}</p>
+                  <h3 className="text-brown font-semibold text-sm sm:text-base">
+                    {item.name}
+                  </h3>
+                  <p className="text-brown text-xs sm:text-sm">Qty: {item.quantity}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
-                <p className="text-brown font-semibold">Rs {item.price * item.quantity}</p>
-              </div>
+
+              <p className="text-brown font-semibold text-sm sm:text-base">
+                Rs {item.price * item.quantity}
+              </p>
             </div>
           ))}
         </div>
 
         {/* Summary Totals */}
-        <div className="border-t border-brown/20 mt-6 pt-4 text-brown">
-
+        <div className="border-t border-brown/20 mt-5 pt-4 text-brown text-sm sm:text-base">
           <div className="flex justify-between mb-2">
             <span>Subtotal:</span>
             <span>Rs {totalPrice}</span>
@@ -210,18 +222,18 @@ export default function Checkout() {
             <span>Rs {delivery}</span>
           </div>
 
-          <div className="flex justify-between font-semibold text-lg">
+          <div className="flex justify-between font-semibold text-lg sm:text-xl">
             <span>Total:</span>
             <span>
-              Rs {
-                appliedCoupon
-                  ? totalPrice + delivery - ((totalPrice * appliedCoupon.discount) / 100)
-                  : totalPrice + delivery
-              }
+              Rs{' '}
+              {appliedCoupon
+                ? totalPrice + delivery - (totalPrice * appliedCoupon.discount) / 100
+                : totalPrice + delivery}
             </span>
           </div>
         </div>
       </div>
     </div>
+
   );
 }

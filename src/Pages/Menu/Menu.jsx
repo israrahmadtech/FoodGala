@@ -7,12 +7,10 @@ import { useEffect } from 'react'
 
 function Menu() {
   const location = useLocation();
-  useEffect(() => {
-    localStorage.setItem('items', JSON.stringify(items))
-  }, [items])
+  localStorage.setItem('items', JSON.stringify(items))
 
   const dishes = JSON.parse(localStorage.getItem('items'))
-  
+
   return (
     <section id='menu' className='container py-15 overflow-x-hidden'>
       <div className='text-center'>
@@ -25,11 +23,11 @@ function Menu() {
       <div className="flex flex-wrap justify-center gap-x-10 gap-y-30 mb-15 mt-25">
         {
           location?.pathname?.includes('menu') ?
-          dishes?.map(dish => (
-            <MenuCard key={dish?.id} dish={dish} />
-          )) : dishes?.slice(0, 4)?.map(dish => (
-            <MenuCard key={dish?.id} dish={dish} />
-          ))
+            dishes?.map(dish => (
+              <MenuCard key={dish?.id} dish={dish} />
+            )) : dishes?.slice(0, 4)?.map(dish => (
+              <MenuCard key={dish?.id} dish={dish} />
+            ))
         }
       </div>
       <div className='text-center'>
