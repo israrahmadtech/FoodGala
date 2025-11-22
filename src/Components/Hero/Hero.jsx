@@ -36,7 +36,7 @@ function Hero() {
                 </div>
                 <div className='image flex-1 flex justify-center w-full'>
                     <div className='relative w-full'>
-                        <img src={mints3} alt="" className='absolute top-0 left-0 z-[-1]' />
+                        <img src={mints3} alt="" className='absolute top-0 left-0 w-full h-auto z-[-1]' />
                         <img
                             src={dish}
                             alt="Falafel Dish"

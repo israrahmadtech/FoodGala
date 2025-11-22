@@ -1,7 +1,7 @@
 function TeamCard({ chef, scrollRight, scrollLeft }) {
     const { imageSrc, name, role, description } = chef
     return (
-        <div className="min-w-[100%] snap-start bg-[#ffebdfad] rounded-4xl py-3 shadow-md flex items-center relative">
+        <div className="min-w-full snap-start bg-[#ffebdfad] rounded-4xl py-3 shadow-md flex items-center relative">
 
             {/* IMAGE: mobile pe choti */}
             <img
