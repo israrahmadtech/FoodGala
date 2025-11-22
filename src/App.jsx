@@ -31,6 +31,7 @@ import BankDetails from './Pages/BankDetails/BankDetails'
 import OrderSuccess from './Pages/OrderSuccess/OrderSuccess'
 import { items } from './data'
 import { blogs } from './blogs'
+import ProtectProfile from './Pages/Profile/ProtectProfile'
 
 function App() {
   localStorage.setItem('items', JSON.stringify(items))
@@ -60,10 +61,12 @@ function App() {
             <Route path='newsletter' element={<AdminNewsletter />} />
             <Route path='coupons' element={<CouponCode />} />
           </Route>
-          <Route path='/profile' element={<Profile />}>
-            <Route index element={<ProfileInfo />} />
-            <Route path='wishlist' element={<Wishlist />} />
-            <Route path='settings' element={<Settings />} />
+          <Route element={<ProtectProfile />}>
+            <Route path='/profile' element={<Profile />}>
+              <Route index element={<ProfileInfo />} />
+              <Route path='wishlist' element={<Wishlist />} />
+              <Route path='settings' element={<Settings />} />
+            </Route>
           </Route>
         </Route>
         <Route element={<RedirectIfAuthenticated />}>

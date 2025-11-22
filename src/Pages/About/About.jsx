@@ -1,12 +1,10 @@
 import chef1 from '../../assets/chef2.jpg'
 import chef2 from '../../assets/chef3.avif'
 import chef3 from '../../assets/chef4.jpg'
-import NewsLetter from '../../Components/NewsLetter/NewsLetter'
-import TeamCard from '../../Components/TeamCard/TeamCard'
 
 function About() {
   return (
-    <section className="w-full min-h-screen py-20 px-6 md:px-16 lg:px-24 flex flex-col items-center">
+    <section id='about' className="w-full min-h-screen py-20 px-6 md:px-16 lg:px-24 flex flex-col items-center">
       {/* Hero Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-20 max-w-6xl">
         <div>
@@ -14,11 +12,11 @@ function About() {
             About <span className="text-green">Food Gala</span>
           </h2>
           <p className="text-gray-700 leading-relaxed">
-            Welcome to Food Gala — where every dish is crafted with love, passion, and a touch of home.  
+            Welcome to Food Gala — where every dish is crafted with love, passion, and a touch of home.
             From delicious homemade recipes to unique restaurant-style meals, our goal is to bring flavor and warmth to your table.
           </p>
           <p className="text-gray-700 mt-4 leading-relaxed">
-            Our chefs take pride in using fresh ingredients and traditional techniques to create dishes that tell a story.  
+            Our chefs take pride in using fresh ingredients and traditional techniques to create dishes that tell a story.
             Whether it’s a family dinner or a friendly get-together, we make every meal memorable.
           </p>
         </div>
@@ -40,14 +38,14 @@ function About() {
           <div>
             <h4 className="text-xl font-semibold mb-2 text-gray-900">Our Mission</h4>
             <p>
-              To create a dining experience that feels like home — warm, welcoming, and full of flavor.  
+              To create a dining experience that feels like home — warm, welcoming, and full of flavor.
               We aim to serve meals that connect people and spread happiness through every bite.
             </p>
           </div>
           <div>
             <h4 className="text-xl font-semibold mb-2 text-gray-900">Our Vision</h4>
             <p>
-              To become a trusted name in homemade-style dining, known for our commitment to quality, taste, and customer satisfaction.  
+              To become a trusted name in homemade-style dining, known for our commitment to quality, taste, and customer satisfaction.
               We envision a world where every meal feels special and every customer feels valued.
             </p>
           </div>

@@ -6,7 +6,7 @@ function HeroCard({dish}) {
     const { name, rating, price, image } = dish
     const dispatch = useDispatch()
     return (
-        <div className="bg-beige-200 rounded-4xl shadow-md flex items-center w-[350px] bg-[#dccdc4]">
+        <div className="bg-beige-200 rounded-4xl shadow-md flex items-center w-full max-w-[350px] bg-[#dccdc4]">
             <img src={image} alt={name} className="w-40 object-contain rounded-full" />
             <div className="text-center p-3 ps-0 w-full">
                 <div className="flex items-center justify-center text-yellow-500 text-lg">
