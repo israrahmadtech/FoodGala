@@ -36,6 +36,7 @@ import ProtectProfile from './Pages/Profile/ProtectProfile'
 function App() {
   localStorage.setItem('items', JSON.stringify(items))
   localStorage.setItem('blogs', JSON.stringify(blogs))
+  
   return (
     <>
       <Toaster position="top-right" reverseOrder={false} containerStyle={{ zIndex: 10000000 }} />

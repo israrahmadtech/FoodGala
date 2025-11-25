@@ -4,6 +4,7 @@ export default function ProfileInfo() {
 
     //  Load Current User Data
     const emailToken = localStorage.getItem("emailToken");
+    
     const allUsers = JSON.parse(localStorage.getItem("allUsers")) || [];
 
     const [loggedUser, setLoggedUser] = useState(null);

@@ -42,7 +42,7 @@ function ChefsComponent() {
 
                 {/* Slider Section */}
                 <div
-                    className="w-full team-cards flex gap-5 overflow-x-auto snap-x snap-mandatory scrollbar-hide scroll-smooth"
+                    className="w-full max-w-[600px] team-cards flex flex-col md:flex-row gap-5 overflow-x-auto snap-x snap-mandatory scrollbar-hide scroll-smooth"
                     id="chefSlider"
                 >
                     {members.map((chef, i) => (

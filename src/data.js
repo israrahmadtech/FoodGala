@@ -13,7 +13,7 @@ import dish11 from './assets/dish11.png'
 
 export const items = [
     {
-        id: crypto.randomUUID(),
+        id: 1,
         name: "Chicken Biryani",
         category: "Rice",
         price: 520,
@@ -23,7 +23,7 @@ export const items = [
         rating: 4.8,
     },
     {
-        id: crypto.randomUUID(),
+        id: 2,
         name: "Papri Chat",
         category: "Chat",
         price: 250,
@@ -33,7 +33,7 @@ export const items = [
         rating: 4.6,
     },
     {
-        id: crypto.randomUUID(),
+        id: 3,
         name: "Spicy Nimko",
         category: "Snacks",
         price: 180,
@@ -43,7 +43,7 @@ export const items = [
         rating: 4.3,
     },
     {
-        id: crypto.randomUUID(),
+        id: 4,
         name: "Vegetable Rice",
         category: "Rice",
         price: 400,
@@ -53,7 +53,7 @@ export const items = [
         rating: 4.5,
     },
     {
-        id: crypto.randomUUID(),
+        id: 5,
         name: "Cheese Burst Pizza",
         category: "Pizza",
         price: 980,
@@ -63,7 +63,7 @@ export const items = [
         rating: 4.9,
     },
     {
-        id: crypto.randomUUID(),
+        id: 6,
         name: "Spicy Megi Noodles",
         category: "Noodles",
         price: 300,
@@ -73,7 +73,7 @@ export const items = [
         rating: 4.4,
     },
     {
-        id: crypto.randomUUID(),
+        id: 7,
         name: "Grilled Fish",
         category: "Seafood",
         price: 850,
@@ -83,7 +83,7 @@ export const items = [
         rating: 4.7,
     },
     {
-        id: crypto.randomUUID(),
+        id: 8,
         name: "Pepperoni Pizza",
         category: "Pizza",
         price: 1050,
@@ -93,7 +93,7 @@ export const items = [
         rating: 4.9,
     },
     {
-        id: crypto.randomUUID(),
+        id: 9,
         name: "Egg Megi Bowl",
         category: "Noodles",
         price: 320,
@@ -103,7 +103,7 @@ export const items = [
         rating: 4.5,
     },
     {
-        id: crypto.randomUUID(),
+        id: 10,
         name: "Chicken with Salad",
         category: "Chicken",
         price: 780,
@@ -113,7 +113,7 @@ export const items = [
         rating: 4.8,
     },
     {
-        id: crypto.randomUUID(),
+        id: 11,
         name: "Roast Chicken",
         category: "Chicken",
         price: 890,
@@ -123,7 +123,7 @@ export const items = [
         rating: 4.7,
     },
     {
-        id: crypto.randomUUID(),
+        id: 12,
         name: "Crispy Fried Chicken",
         category: "Chicken",
         price: 750,
@@ -132,4 +132,5 @@ export const items = [
         isPopular: true,
         rating: 4.8,
     },
-]
+];
+
