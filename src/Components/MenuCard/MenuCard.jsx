@@ -2,6 +2,7 @@ import { useDispatch } from 'react-redux';
 import './MenuCard.css'
 import { ShoppingCart, Star } from "lucide-react";
 import { addToCart } from '../../RTK/cartSlice';
+import WishlistButton from '../WishlistButton/WishlistButton';
 
 function MenuCard({ dish }) {
     const dispatch = useDispatch()
@@ -14,9 +15,7 @@ function MenuCard({ dish }) {
             <div className="content mt-[-30px]">
                 <div className='flex justify-between gap-3'>
                     <h3 className='text-brown text-xl font-semibold'>{dish?.name}</h3>
-                    <button className='wishlist'>
-                        <i className="fa-regular fa-heart text-brown"></i>
-                    </button>
+                    <WishlistButton dish={dish} />
                 </div>
                 <p className='text-brown text-xl font-semibold my-2'>Rs {dish?.price}</p>
                 <div className='flex justify-between gap-3'>

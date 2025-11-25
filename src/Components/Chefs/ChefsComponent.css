@@ -7,7 +7,6 @@
 .team-cards {
     -ms-overflow-style: none;
     scrollbar-width: none;
-    /* color: #ffd8bfcc; */
 }
 
 @media (max-width: 1250px) {

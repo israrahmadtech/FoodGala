@@ -14,13 +14,13 @@ function TeamCard({ chef, scrollRight, scrollLeft }) {
             <div className="p-2 text-brown">
                 <h3 className='text-lg sm:text-xl'>{name}</h3>
                 <p className='text-brown-300 text-sm sm:text-base'>{role}</p>
-                <p className='mt-3 mb-10 font-medium text-sm sm:text-base'>
+                <p className='mt-3 mb-0 md:mb-10 font-medium text-sm sm:text-base'>
                     {description?.slice(0, 86)}...
                 </p>
             </div>
 
             {/* BUTTONS: mobile pe thore chote */}
-            <div className="flex justify-end gap-2 sm:gap-3 mb-4 pe-3 absolute right-3 sm:right-5 bottom-0">
+            <div className="flex justify-end gap-2 sm:gap-3 mb-4 pe-3 absolute right-3 sm:right-5 bottom-0 hidden md:block">
                 <button onClick={scrollLeft} className="text-white text-xl sm:text-2xl">
                     <i className="fa-solid fa-arrow-left"></i>
                 </button>

@@ -18,7 +18,7 @@ function Login() {
         const existingUser = getUser(email?.value)
 
         if (existingUser && existingUser.password === password.value) {
-            localStorage.setItem('emailToken', JSON.stringify(existingUser?.email))
+            localStorage.setItem('emailToken', existingUser?.email)
             toast.success('Login successfully!')
             navigate("/");
         } else {

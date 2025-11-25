@@ -45,3 +45,9 @@ button{
         padding: 0;
     }
 }
+
+@media (max-width: 400px) {
+    #root::before{
+        display: none;
+    }
+}
