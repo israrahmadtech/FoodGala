@@ -1,134 +1,150 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
+import { AuthContext } from "../../Context/AuthenticationContext";
+import { supabase } from "../../supabase-client";
+import toast from "react-hot-toast";
+import ProfileImage from "./ProfileImage";
 
 export default function ProfileInfo() {
-
-    //  Load Current User Data
-    const emailToken = localStorage.getItem("emailToken");
-    
-    const allUsers = JSON.parse(localStorage.getItem("allUsers")) || [];
-
-    const [loggedUser, setLoggedUser] = useState(null);
-    useEffect(() => {
-        const user = allUsers.find(u => u.email === emailToken);
-        setLoggedUser(user);
-    }, []);
+    const { session } = useContext(AuthContext)
 
     //  Local states
-    const [name, setName] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
+    const [form, setForm] = useState({ name: "", email: "", password: "" })
     const [isEditing, setIsEditing] = useState(false);
+    
+    const [userInfo, setUserInfo] = useState(null)
 
-    //  Load data when component mounts
     useEffect(() => {
-        if (loggedUser) {
-            setName(loggedUser?.name);
-            setEmail(loggedUser?.email);
-            setPassword(loggedUser?.password);
+        if (isEditing) {
+            setForm({ ...form, name: userInfo.name, password: userInfo.password })
         }
-    }, [loggedUser]);
+    }, [isEditing]) // Stucked here
 
-    //  Save Updated Data
-    const handleSave = () => {
-        const updatedUser = {
-            name,
-            email,
-            password
-        };
+    // fetch user info
+    async function fetchUserInfo() {
+        const { data, error } = await supabase.from("profiles").select().eq("email", session.user.email).single()
 
-        // Update allUsers array
-        const updatedUsers = allUsers.map(u =>
-            u.email === emailToken ? updatedUser : u
-        );
-
-        localStorage.setItem("allUsers", JSON.stringify(updatedUsers));
-
-        // Also update the currentUser token if email changed
-        if (email !== emailToken) {
-            localStorage.setItem("emailToken", email);
+        if (error) {
+            toast.error(error.message)
         }
 
+        setUserInfo(data)
+    }
+    useEffect(() => {
+        if (!session?.user?.email) return;
+        fetchUserInfo()
+    }, [session])
+
+
+    function handleChange(e) {
+        setForm({ ...form, [e.target.name]: e.target.value })
+    }
+
+    // Save Updated User Info
+    async function handleSave() {
+        // Update profile table
+        const { error: profileError } = await supabase
+            .from("profiles")
+            .update({
+                name: form.name,
+            })
+            .eq("email", session.user.email);
+
+        if (profileError) {
+            toast.error(profileError.message);
+            return;
+        }
+
+        // Update password if changed
+        if (form.password) {
+            const { error: passwordError } = await supabase.auth.updateUser({
+                password: form.password
+            });
+            if (passwordError) {
+                toast.error(passwordError.message);
+                return;
+            }
+        }
+
+        toast.success("Profile updated successfully!");
         setIsEditing(false);
-        console.log("Updated user saved!", updatedUser);
-    };
+        fetchUserInfo(); // refresh
+    }
 
     return (
         <div className="flex flex-col gap-6">
             <h1 className="text-2xl font-semibold text-brown">Profile Info</h1>
 
-            <div className="flex flex-col gap-4 bg-white/30 backdrop-blur-md p-6 rounded-2xl border border-white/30 shadow-md">
+            <div className="flex justify-between items-center gap-10 bg-white/30 backdrop-blur-md p-6 rounded-2xl border border-white/30 shadow-md">
+                <div className="flex flex-col gap-4">
+                    {/* Name */}
+                    <div className="flex flex-col">
+                        <label className="text-sm font-medium text-gray-700">Name</label>
+                        {isEditing ? (
+                            <input
+                                name="name"
+                                type="text"
+                                value={form.name || ""}
+                                onChange={handleChange}
+                                className="mt-1 p-2 border rounded-lg outline-none focus:border-green-500"
+                            />
+                        ) : (
+                            <p className="mt-1 text-gray-800">{userInfo?.name}</p>
+                        )}
+                    </div>
 
-                {/* Name */}
-                <div className="flex flex-col">
-                    <label className="text-sm font-medium text-gray-700">Name</label>
-                    {isEditing ? (
-                        <input
-                            type="text"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className="mt-1 p-2 border rounded-lg outline-none focus:border-green-500"
-                        />
-                    ) : (
-                        <p className="mt-1 text-gray-800">{name}</p>
-                    )}
-                </div>
+                    {/* Email */}
+                    <div className="flex flex-col">
+                        <label className="text-sm font-medium text-gray-700">Email</label>
+                        <p className="mt-1 text-gray-800">{userInfo?.email}</p>
+                    </div>
 
-                {/* Email */}
-                <div className="flex flex-col">
-                    <label className="text-sm font-medium text-gray-700">Email</label>
-                    {isEditing ? (
-                        <input
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            className="mt-1 p-2 border rounded-lg outline-none focus:border-green-500"
-                        />
-                    ) : (
-                        <p className="mt-1 text-gray-800">{email}</p>
-                    )}
-                </div>
+                    {/* Password */}
+                    <div className="flex flex-col">
+                        <label className="text-sm font-medium text-gray-700">Password</label>
+                        {isEditing ? (
+                            <input
+                                name="password"
+                                type="password"
+                                value={form.password || ""}
+                                onChange={handleChange}
+                                className="mt-1 p-2 border rounded-lg outline-none focus:border-green-500"
+                            />
+                        ) : (
+                            <p className="text-gray-800 text-lg font-bold">********</p>
+                        )}
+                    </div>
 
-                {/* Password */}
-                <div className="flex flex-col">
-                    <label className="text-sm font-medium text-gray-700">Password</label>
-                    {isEditing ? (
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className="mt-1 p-2 border rounded-lg outline-none focus:border-green-500"
-                        />
-                    ) : (
-                        <p className="mt-1 text-gray-800">{password}</p>
-                    )}
-                </div>
-
-                {/* Buttons */}
-                <div className="flex gap-3 mt-4">
-                    {isEditing ? (
-                        <>
+                    {/* Buttons */}
+                    <div className="flex gap-3 mt-4">
+                        {isEditing ? (
+                            <>
+                                <button
+                                    onClick={handleSave}
+                                    className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition"
+                                >
+                                    Save
+                                </button>
+                                <button
+                                    onClick={() => setIsEditing(false)}
+                                    className="bg-gray-300 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-400 transition"
+                                >
+                                    Cancel
+                                </button>
+                            </>
+                        ) : (
                             <button
-                                onClick={handleSave}
-                                className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition"
+                                onClick={() => setIsEditing(true)}
+                                className="bg-yellow-500 text-brown px-4 py-2 rounded-lg hover:bg-yellow-600 transition"
                             >
-                                Save
+                                Edit
                             </button>
-                            <button
-                                onClick={() => setIsEditing(false)}
-                                className="bg-gray-300 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-400 transition"
-                            >
-                                Cancel
-                            </button>
-                        </>
-                    ) : (
-                        <button
-                            onClick={() => setIsEditing(true)}
-                            className="bg-yellow-500 text-brown px-4 py-2 rounded-lg hover:bg-yellow-600 transition"
-                        >
-                            Edit
-                        </button>
-                    )}
+                        )}
+                    </div>
                 </div>
+                <ProfileImage
+                    userInfo={userInfo}
+                    fetchUserInfo={fetchUserInfo}
+                />
             </div>
         </div>
     );

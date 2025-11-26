@@ -16,7 +16,6 @@ import AdminUsers from './Pages/Admin/AdminUsers'
 import AdminContacts from './Pages/Admin/AdminContacts'
 import AdminBlogs from './Pages/Admin/AdminBlogs'
 import AdminNewsletter from './Pages/Admin/AdminNewsletter'
-import AdminLogin from './Pages/Admin/AdminLogin'
 import Register from './Pages/Register/Register'
 import Login from './Pages/Login/Login'
 import NotFound from './Pages/NotFound/NotFound'
@@ -52,8 +51,7 @@ function App() {
           <Route path='bank-details' element={<BankDetails />} />
           <Route path='order-success' element={<OrderSuccess />} />
           <Route path='/admin' element={<AdminPannel />}>
-            <Route index element={<AdminLogin />} />
-            <Route path='dashboard' element={<Dashboard />} />
+            <Route index element={<Dashboard />} />
             <Route path='booking' element={<AdminBooking />} />
             <Route path='items' element={<AdminItems />} />
             <Route path='users' element={<AdminUsers />} />

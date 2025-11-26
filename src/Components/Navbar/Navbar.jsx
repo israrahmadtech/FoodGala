@@ -1,12 +1,13 @@
-import React, { useState } from 'react'
+import { useContext, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import './Navbar.css'
 import { useSelector } from 'react-redux'
 import { ShoppingCart } from 'lucide-react'
 import wahabImg from '../../assets/WahabRefine.png'
+import { AuthContext } from '../../Context/AuthenticationContext'
 
 function Navbar() {
-    const emailToken = localStorage.getItem("emailToken");
+    const {session} = useContext(AuthContext)
     const [showMenu, setShowMenu] = useState(false)
 
     const { items } = useSelector(state => state.cartSystem)
@@ -40,7 +41,7 @@ function Navbar() {
                 </nav>
                 <div className='buttons-container flex gap-5 items-center'>
                     {
-                        emailToken ?
+                        session ?
                             <NavLink to='/profile'>
                                 <button className='flex items-center justify-center w-10 h-10 rounded-full overflow-hidden border-2 border-white'>
                                     <img

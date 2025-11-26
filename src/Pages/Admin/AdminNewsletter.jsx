@@ -1,25 +1,49 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Mail, Trash2, Download } from "lucide-react";
 import Pagination from "../../Components/Pagination/Pagination";
+import { supabase } from "../../supabase-client";
+import toast from "react-hot-toast";
 
 function AdminNewsletter() {
-  const [subscribers, setSubscribers] = useState(
-    JSON.parse(localStorage.getItem("subscribers")) || []
-  );
+  const [subscribers, setSubscribers] = useState([]);
+  const [loading, setLoading] = useState(false);
 
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 24;
 
   const totalPages = Math.max(1, Math.ceil(subscribers.length / itemsPerPage));
-
   const startIndex = (currentPage - 1) * itemsPerPage;
   const currentSubscribers = subscribers.slice(startIndex, startIndex + itemsPerPage);
 
+  // Fetch subscribers from Supabase
+  const fetchSubscribers = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("news-letters")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      toast.error("Failed to fetch subscribers: " + error.message);
+    } else {
+      setSubscribers(data);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchSubscribers();
+  }, []);
+
   // 🗑️ Delete subscriber
-  const handleDelete = (id) => {
-    const updated = subscribers.filter((s) => s.id !== id);
-    setSubscribers(updated);
-    localStorage.setItem("subscribers", JSON.stringify(updated));
+  const handleDelete = async (id) => {
+    const { error } = await supabase.from("news-letters").delete().eq("id", id);
+    if (error) {
+      toast.error("Delete failed: " + error.message);
+    } else {
+      toast.success("Subscriber deleted!");
+      fetchSubscribers();
+    }
   };
 
   // 📥 Export all emails
@@ -52,7 +76,9 @@ function AdminNewsletter() {
       </div>
 
       {/* Subscriber List */}
-      {subscribers.length === 0 ? (
+      {loading ? (
+        <p className="text-center text-brown">Loading...</p>
+      ) : subscribers.length === 0 ? (
         <p className="text-center text-brown">No subscribers yet.</p>
       ) : (
         <>

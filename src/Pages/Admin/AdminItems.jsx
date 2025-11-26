@@ -1,81 +1,128 @@
 import { useEffect, useState } from "react";
 import { Edit3, Trash2, Plus } from "lucide-react";
 import Pagination from "../../Components/Pagination/Pagination";
+import { supabase } from "../../supabase-client";
 
-function AdminItems() {
-  const [items, setItems] = useState(JSON.parse(localStorage.getItem("items")) || []);
-
+export default function AdminItems() {
+  const [items, setItems] = useState([]);
   const [showModal, setShowModal] = useState(false);
-  const [editData, setEditData] = useState(null);
+  const [editId, setEditId] = useState(null);
 
-  // Save items to localStorage whenever updated
+  // Controlled Form State
+  const [form, setForm] = useState({
+    name: "",
+    price: "",
+    rating: "",
+    image: "",
+  });
+
+  // Reusable input handler
+  function handleChange(e) {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  }
+
+  // Fetch dishes from Supabase
+  const fetchItems = async () => {
+    const { data, error } = await supabase.from("dishes").select("*").order("created_at", { ascending: false });
+
+    if (!error) setItems(data);
+  };
+
   useEffect(() => {
-    localStorage.setItem("items", JSON.stringify(items));
-  }, [items]);
+    fetchItems();
+  }, []);
 
+  // Upload image to bucket
+  const uploadImage = async (file) => {
+    const fileName = `${Date.now()}-${file.name}`;
+
+    const { error } = await supabase.storage
+      .from("dish-images")
+      .upload(fileName, file);
+
+    if (error) {
+      alert("Image upload failed");
+      return null;
+    }
+
+    const { data } = supabase.storage.from("dish-images").getPublicUrl(fileName);
+    return data.publicUrl;
+  };
+
+  // Add or Edit Item
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    let imageURL = form.image;
+
+    // If image file selected
+    if (form.imageFile) {
+      imageURL = await uploadImage(form.imageFile);
+      if (!imageURL) return;
+    }
+
+    const dish = {
+      name: form.name,
+      price: Number(form.price),
+      rating: Number(form.rating),
+      image: imageURL,
+    };
+
+    if (editId) {
+      // Update existing dish
+      await supabase.from("dishes").update(dish).eq("id", editId);
+    } else {
+      // Insert new dish
+      await supabase.from("dishes").insert(dish);
+    }
+
+    setShowModal(false);
+    setForm({ name: "", price: "", rating: "", image: "" });
+    setEditId(null);
+    fetchItems();
+  };
+
+  // Open modal for Add
+  const handleAdd = () => {
+    setEditId(null);
+    setForm({ name: "", price: "", rating: "", image: "" });
+    setShowModal(true);
+  };
+
+  // Open modal for Edit
+  const handleEdit = (item) => {
+    setEditId(item.id);
+    setForm({
+      name: item.name,
+      price: item.price,
+      rating: item.rating,
+      image: item.image,
+    });
+    setShowModal(true);
+  };
+
+  // Delete item
+  const handleRemove = async (id) => {
+    await supabase.from("dishes").delete().eq("id", id);
+    fetchItems();
+  };
+
+  // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
-
   const totalPages = Math.ceil(items.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const currentItems = items.slice(startIndex, startIndex + itemsPerPage);
 
-  // Handle Add Button
-  const handleAddItem = () => {
-    setEditData(null); // form empty hoga
-    setShowModal(true);
-  };
-
-  // Handle Edit Button
-  const handleEdit = (id) => {
-    const selected = items.find((i) => i.id === id);
-    setEditData(selected);
-    setShowModal(true);
-  };
-
-  // Handle Delete Button
-  const handleRemove = (id) => {
-    setItems(items.filter((item) => item.id !== id));
-  };
-
-  // Modal Submit (Add + Edit)
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const form = e.target;
-
-    const newItem = {
-      id: editData ? editData.id : crypto.randomUUID(),
-      name: form.name.value,
-      category: form.category.value,
-      price: Number(form.price.value),
-      image: form.image.value,
-      description: form.description.value,
-      isPopular: form.isPopular.checked,
-      rating: Number(form.rating.value),
-    };
-
-    if (editData) {
-      // Update existing item
-      const updated = items.map((i) => (i.id === editData.id ? newItem : i));
-      setItems(updated);
-    } else {
-      // Add new item
-      setItems([newItem, ...items]);
-    }
-
-    setShowModal(false);
-  };
-
-  const handlePageChange = (page) => setCurrentPage(page);
-
   return (
-    <section className="bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6">
+    <section className="min-h-[70vh] bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6">
+
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-semibold text-brown">Items</h2>
 
         <button
-          onClick={handleAddItem}
+          onClick={handleAdd}
           className="bg-green text-white px-4 py-2 rounded-full shadow-md flex items-center gap-2 hover:opacity-90 transition-all"
         >
           <Plus size={18} /> Add Item
@@ -88,10 +135,8 @@ function AdminItems() {
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
           {currentItems.map((item) => (
-            <div
-              key={item.id}
-              className="bg-[#ffebdfad] hover:bg-white/70 transition-all rounded-4xl shadow-md p-7 flex flex-col items-center text-center"
-            >
+            <div key={item.id} className="bg-[#ffebdfad] hover:bg-white/70 transition-all rounded-4xl shadow-md p-7 flex flex-col items-center text-center">
+
               <img
                 src={item.image}
                 alt={item.name}
@@ -102,12 +147,11 @@ function AdminItems() {
               />
 
               <h3 className="text-brown text-lg font-semibold mt-2">{item.name}</h3>
-              <p className="text-sm text-brown/80">{item.category}</p>
               <p className="text-brown font-semibold mt-2">Rs {item.price}</p>
 
               <div className="flex justify-center gap-2 mt-5 w-full">
                 <button
-                  onClick={() => handleEdit(item.id)}
+                  onClick={() => handleEdit(item)}
                   className="flex items-center justify-center gap-1 bg-green text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all w-[48%]"
                 >
                   <Edit3 size={16} /> Edit
@@ -126,31 +170,30 @@ function AdminItems() {
       )}
 
       {/* Pagination */}
-      { currentItems?.length === 0 || <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />}
+      {currentItems.length !== 0 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
+      )}
 
       {/* Modal */}
       {showModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
           <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl relative">
+
             <h2 className="text-xl font-semibold text-brown mb-4">
-              {editData ? "Edit Item" : "Add Item"}
+              {editId ? "Edit Item" : "Add Item"}
             </h2>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <input
-                name="name"
-                type="text"
-                placeholder="Item Name"
-                defaultValue={editData?.name || ""}
-                className="p-3 border rounded-lg outline-none"
-                required
-              />
 
               <input
-                name="category"
-                type="text"
-                placeholder="Category"
-                defaultValue={editData?.category || ""}
+                name="name"
+                value={form.name}
+                placeholder="Item Name"
+                onChange={handleChange}
                 className="p-3 border rounded-lg outline-none"
                 required
               />
@@ -158,42 +201,39 @@ function AdminItems() {
               <input
                 name="price"
                 type="number"
+                value={form.price}
                 placeholder="Price"
-                defaultValue={editData?.price || ""}
+                onChange={handleChange}
                 className="p-3 border rounded-lg outline-none"
                 required
               />
-
-              <input
-                name="image"
-                type="text"
-                placeholder="Image URL (or local path)"
-                defaultValue={editData?.image || ""}
-                className="p-3 border rounded-lg outline-none"
-                required
-              />
-
-              <textarea
-                name="description"
-                placeholder="Description"
-                defaultValue={editData?.description || ""}
-                className="p-3 border rounded-lg outline-none"
-                required
-              />
-
-              <div className="flex items-center gap-2">
-                <input type="checkbox" name="isPopular" defaultChecked={editData?.isPopular || false} />
-                <label>Popular Item</label>
-              </div>
 
               <input
                 name="rating"
                 type="number"
                 step="0.1"
+                value={form.rating}
                 placeholder="Rating (e.g. 4.5)"
-                defaultValue={editData?.rating || ""}
+                onChange={handleChange}
                 className="p-3 border rounded-lg outline-none"
                 required
+              />
+
+              {/* Image File */}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setForm({ ...form, imageFile: e.target.files[0] })}
+                className="p-3 border rounded-lg outline-none"
+              />
+
+              {/* OR image URL */}
+              <input
+                name="image"
+                value={form.image}
+                placeholder="Image URL"
+                onChange={handleChange}
+                className="p-3 border rounded-lg outline-none"
               />
 
               <div className="flex justify-end gap-3 mt-4">
@@ -206,9 +246,10 @@ function AdminItems() {
                 </button>
 
                 <button type="submit" className="px-4 py-2 rounded-lg bg-green text-white hover:opacity-90">
-                  {editData ? "Save" : "Add"}
+                  {editId ? "Save" : "Add"}
                 </button>
               </div>
+
             </form>
           </div>
         </div>
@@ -216,5 +257,3 @@ function AdminItems() {
     </section>
   );
 }
-
-export default AdminItems;

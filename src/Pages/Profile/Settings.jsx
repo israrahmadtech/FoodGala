@@ -1,12 +1,19 @@
 import { useNavigate } from "react-router-dom";
+import { supabase } from "../../supabase-client";
+import toast from "react-hot-toast";
 
 function Settings() {
     const navigate = useNavigate();
 
-    const handleLogout = () => {
-        console.log("User logged out");
+    const handleLogout = async () => {
+        const {error} = await supabase.auth.signOut()
 
-        navigate("/");
+        if(error){
+            toast.error(error.message)
+            return
+        }
+        toast.success("Logged out successfully!!")
+        navigate("/login");
     };
 
     return (

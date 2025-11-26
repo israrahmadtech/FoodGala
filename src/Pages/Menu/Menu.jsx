@@ -1,12 +1,31 @@
 import MenuCard from '../../Components/MenuCard/MenuCard'
 import Button from '../../Components/Button/Button'
 import { Link, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { supabase } from '../../supabase-client'
 import './Menu.css'
 
 function Menu() {
   const location = useLocation();
+  const [dishes, setDishes] = useState([])
 
-  const dishes = JSON.parse(localStorage.getItem('items'))
+  // Fetch dishes from Supabase
+  const fetchDishes = async () => {
+    const { data, error } = await supabase
+      .from('dishes')
+      .select('*')
+      .order('created_at', { ascending: false })  // newest first
+
+    if (error) {
+      console.log('Error fetching dishes:', error)
+    } else {
+      setDishes(data)
+    }
+  }
+
+  useEffect(() => {
+    fetchDishes()
+  }, [])
 
   return (
     <section id='menu' className='container py-15 overflow-x-hidden'>
@@ -17,6 +36,7 @@ function Menu() {
         </div>
         <h2 className="font-bold text-white mt-4 leading-tight" style={{ textShadow: '0 0 5px #000' }}>Our Special Dishes</h2>
       </div>
+
       <div className="flex flex-wrap justify-center gap-x-10 gap-y-30 mb-15 mt-25">
         {
           location?.pathname?.includes('menu') ?
@@ -27,12 +47,16 @@ function Menu() {
             ))
         }
       </div>
+
       <div className='text-center'>
-        {location.pathname != '/menu' && <Link to="/menu">
-          <Button styles={{ bg: 'bg-green', border: '' }}>View All
-            <i className="fa-solid fa-arrow-up-right-from-square ms-2 text-[15px] relative top-[-3px]"></i>
-          </Button>
-        </Link>}
+        {location.pathname !== '/menu' && (
+          <Link to="/menu">
+            <Button styles={{ bg: 'bg-green', border: '' }}>
+              View All
+              <i className="fa-solid fa-arrow-up-right-from-square ms-2 text-[15px] relative top-[-3px]"></i>
+            </Button>
+          </Link>
+        )}
       </div>
     </section>
   )

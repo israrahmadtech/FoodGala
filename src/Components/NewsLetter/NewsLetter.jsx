@@ -3,33 +3,36 @@ import newsLetterImg from '../../assets/newsletter2.jpg'
 import './NewsLetter.css'
 import { useState } from 'react'
 import toast from 'react-hot-toast';
+import { supabase } from '../../supabase-client';
 
 function NewsLetter() {
     const [email, setEmail] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         if (!email.trim()) {
-            alert("Please enter email!");
+            toast.error("Please enter email!");
             return;
         }
 
-        // --- get old data
-        const savedSubscribers = JSON.parse(localStorage.getItem("subscribers")) || [];
+        setLoading(true);
 
-        // --- new subscriber object
-        const newSubscriber = {
-            id: Date.now(),
-            email
-        };
-        savedSubscribers.unshift(newSubscriber)
+        // --- Insert subscriber into Supabase
+        const { data, error } = await supabase
+            .from('news-letters')
+            .insert({ email });
 
-        // --- save in localStorage
-        localStorage.setItem("subscribers", JSON.stringify(savedSubscribers));
+        if (error) {
+            toast.error("Subscription failed: " + error.message);
+            console.log(error);
+        } else {
+            toast.success("Subscribed Successfully!");
+            setEmail("");
+        }
 
-        toast.success("Subscribed Successfully!");
-        setEmail("");
+        setLoading(false);
     };
 
     return (
@@ -46,9 +49,10 @@ function NewsLetter() {
                             onChange={(e) => setEmail(e.target.value)}
                             className='w-[50%] min-w-60 border border-green text-md p-3 outline-0 rounded-full focus:border-green-500'
                             placeholder='Enter your email'
+                            required
                         />
-                        <Button styles={{ bg: 'bg-green', color: 'text-white' }}>
-                            Subscribe
+                        <Button styles={{ bg: 'bg-green', color: 'text-white' }} disabled={loading}>
+                            {loading ? "Subscribing..." : "Subscribe"}
                         </Button>
                     </form>
                 </div>

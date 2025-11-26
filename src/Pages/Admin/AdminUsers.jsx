@@ -1,22 +1,60 @@
 import { useEffect, useState } from "react";
 import { Edit3, Trash2, User } from "lucide-react";
 import Pagination from "../../Components/Pagination/Pagination";
+import { supabase } from "../../supabase-client";
+import toast from "react-hot-toast";
+import UserImage from "./UserImage";
 
 function AdminUsers() {
-  const [users, setUsers] = useState(() => {
-    const saved = JSON.parse(localStorage.getItem("allUsers")) || [];
-    return saved.map((u) => ({
-      id: u.id || crypto.randomUUID(),
-      name: u.name,
-      email: u.email,
-      password: u.password,
-      image: u.image || null,
-    }));
-  });
+  const [users, setUsers] = useState([])
+  const [showModal, setShowModal] = useState(false)
+  const [editForm, setEditForm] = useState({ name: "", role: "", email: ""})
+
+  async function fetchProfiles() {
+    const { data, error } = await supabase.from("profiles").select("*")
+    if (error) {
+      toast.error(error.message)
+    }
+    setUsers(data)
+  }
 
   useEffect(() => {
-    localStorage.setItem("allUsers", JSON.stringify(users));
-  }, [users]);
+    fetchProfiles()
+  }, [])
+
+  async function handleEdit(user) {
+    setShowModal(true)
+    setEditForm({ name: user?.name, role: user?.role, email: user?.email })
+  }
+
+  function handleChange(e) {
+    setEditForm({ ...editForm, [e.target.name]: e.target.value })
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    // update name
+    if(editForm.name){
+      const {error} = await supabase.from("profiles").update({name: editForm.name}).eq("email", editForm.email)
+      if(error) {
+        toast.error(error.message)
+        return
+      }
+    }
+
+    // update role
+    if(editForm.role){
+      const {error} = await supabase.from("profiles").update({role: editForm.role}).eq("email", editForm.email)
+      if(error){
+        toast.error(error.message)
+        return
+      }
+    }
+
+    toast.success("Updated Successfully!")
+    setShowModal(false)
+    fetchProfiles()
+  }
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -25,43 +63,8 @@ function AdminUsers() {
   const startIndex = (currentPage - 1) * usersPerPage;
   const currentUsers = users.slice(startIndex, startIndex + usersPerPage);
 
-  // Modal states
-  const [showModal, setShowModal] = useState(false);
-  const [editData, setEditData] = useState(null);
-
-  const handleEdit = (id) => {
-    const userToEdit = users.find((u) => u.id === id);
-    setEditData(userToEdit);
-    setShowModal(true);
-  };
-
-  const handleRemove = (id) => {
-    setUsers(users.filter((user) => user.id !== id));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    const form = e.target;
-    const name = form.name.value.trim();
-    const email = form.email.value.trim();
-    const password = form.password.value.trim();
-
-    const updatedUser = {
-      ...editData,
-      name,
-      email,
-      password,
-    };
-
-    setUsers(users.map((u) => (u.id === editData.id ? updatedUser : u)));
-
-    setShowModal(false);
-    setEditData(null);
-  };
-
-
   return (
+
     <section className="bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6">
       <h2 className="text-xl font-semibold text-brown mb-6">Users</h2>
 
@@ -73,14 +76,13 @@ function AdminUsers() {
             {currentUsers.map((user) => (
               <div
                 key={user.id}
-                className="bg-[#ffebdfad] hover:bg-white/70 transition-all rounded-4xl shadow-md p-6 flex flex-col items-center text-center"
+                className="relative bg-[#ffebdfad] hover:bg-white/70 transition-all rounded-4xl shadow-md p-6 flex flex-col items-center text-center"
               >
                 {/* Profile Image OR Default Icon */}
-                {user.image ? (
-                  <img
-                    src={user.image}
-                    alt={user.name}
-                    className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md mb-3"
+                {user.profile_img_url ? (
+                  <UserImage
+                    userInfo={user}
+                    fetchProfiles={fetchProfiles}
                   />
                 ) : (
                   <div className="w-24 h-24 rounded-full bg-brown/20 flex items-center justify-center mb-3">
@@ -88,13 +90,16 @@ function AdminUsers() {
                   </div>
                 )}
 
+                <button className="absolute top-3 right-3 gap-1 text-white text-sm">
+                    <span className={`capitalize px-2 rounded-full ${user.role == "admin" ? "bg-brown" : "bg-green"}`}>{user?.role}</span>
+                </button>
                 <h3 className="text-brown text-lg font-semibold">{user?.name}</h3>
                 <p className="text-sm text-brown/80">{user?.email}</p>
-                <p className="text-sm text-brown/80">{user?.password}</p>
+                <p className="text-sm text-brown/80">{user?.created_at && new Date(user.created_at).toLocaleDateString()}</p>
 
                 <div className="flex justify-center gap-2 mt-5 w-full">
-                  <button
-                    onClick={() => handleEdit(user.id)}
+                  <button type="button"
+                    onClick={() => handleEdit(user)}
                     className="flex items-center justify-center gap-1 bg-green text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all w-[48%]"
                   >
                     <Edit3 size={16} /> Edit
@@ -130,28 +135,20 @@ function AdminUsers() {
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <input
                 name="name"
+                value={editForm.name || ""}
+                onChange={handleChange}
                 type="text"
                 placeholder="Full Name"
-                defaultValue={editData?.name || ""}
                 className="p-3 border rounded-lg outline-none focus:border-green-500"
                 required
               />
 
               <input
-                name="email"
-                type="email"
-                placeholder="Email"
-                defaultValue={editData?.email || ""}
-                className="p-3 border rounded-lg outline-none focus:border-green-500"
-                required
-              />
-
-              {/* 🔐 PASSWORD FIELD */}
-              <input
-                name="password"
+                name="role"
+                value={editForm.role || ""}
+                onChange={handleChange}
                 type="text"
-                placeholder="Password"
-                defaultValue={editData?.password || ""}
+                placeholder="Role"
                 className="p-3 border rounded-lg outline-none focus:border-green-500"
                 required
               />

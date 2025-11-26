@@ -1,10 +1,38 @@
-import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { useContext, useEffect, useState } from "react";
+import { Outlet, useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { Menu } from "lucide-react";
+import { AuthContext } from "../../Context/AuthenticationContext";
+import { supabase } from "../../supabase-client";
+import toast from "react-hot-toast";
+import spinner from "../../assets/spinner.gif"
 
 export default function AdminPannel() {
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null)
+  const { session, loading } = useContext(AuthContext)
+
+  useEffect(() => {
+    if (session) fetchCurrentUser()
+  }, [session])
+
+
+  async function fetchCurrentUser() {
+    const { data: user, error } = await supabase.from('profiles').select("*").eq("email", session.user.email).single()
+    if (error) {
+      toast.error(error.message)
+    }
+    setCurrentUser(user)
+  }
+
+  useEffect(() => {
+    if (currentUser && currentUser.role !== "admin") {
+      navigate('/');
+    }
+  }, [currentUser, navigate])
+  
+  if (loading) return <div className="w-full"><img className="w-15 h-15 mx-auto" src={spinner} alt="" /></div>
 
   return (
     <section

@@ -4,13 +4,29 @@ import mint from '../../assets/mint.png'
 import mints3 from '../../assets/mints3.png'
 import HeroCard from '../HeroCard/HeroCard'
 import './Hero.css'
-import { items } from '../../data'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { supabase } from '../../supabase-client'
 
 function Hero() {
-    localStorage.setItem('items', JSON.stringify(items))
+    const [dishes, setDishes] = useState([])
 
-    const dishes = JSON.parse(localStorage.getItem('items')) || []
+    // Fetch latest dishes from Supabase
+    const fetchDishes = async () => {
+        const { data, error } = await supabase
+            .from('dishes')
+            .select('*')
+            .order('created_at', { ascending: false })
+
+        if (error) {
+            console.log('Error fetching dishes:', error)
+        } else {
+            setDishes(data)
+        }
+    }
+
+    useEffect(() => {
+        fetchDishes()
+    }, [])
 
     return (
         <section id='hero' className='container mx-auto px-4 py-12 bg-brown-200'>
