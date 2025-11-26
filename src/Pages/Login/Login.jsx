@@ -1,30 +1,36 @@
 import { Mail, Lock } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
-import { getUser } from "../../utils/utils";
 import toast from "react-hot-toast";
+import { useState } from "react";
+import { supabase } from "../../supabase-client";
 
 function Login() {
     const navigate = useNavigate();
+    const [form, setForm] = useState({ email: "", password: "" })
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        const { email, password } = e.target;
+        const { email, password } = form;
 
-        if (!email.value || !password.value) {
+        if (!email || !password) {
             toast.error('Please fill all fields!')
             return;
         }
+        // Authenticate current user
+        const {error} = await supabase.auth.signInWithPassword({email, password})
 
-        const existingUser = getUser(email?.value)
-
-        if (existingUser && existingUser.password === password.value) {
-            localStorage.setItem('emailToken', existingUser?.email)
-            toast.success('Login successfully!')
-            navigate("/");
-        } else {
-            toast.error('Invalid email or password!')
+        if(error){
+            toast.error(error.message)
+            return
         }
+
+        toast.success("Logged in successfully!");
+        navigate('/')
     };
+
+    function handleChange(e) {
+        setForm({ ...form, [e.target.name]: e.target.value })
+    }
 
     return (
         <section className="min-h-screen flex items-center justify-center bg-white/10 backdrop-blur-lg border border-white/20">
@@ -42,6 +48,7 @@ function Login() {
                         <div className="flex items-center gap-2 bg-[#ffebdfad] border border-white/40 rounded-full px-4 py-2">
                             <Mail size={18} className="text-brown" />
                             <input
+                                onChange={handleChange}
                                 type="email"
                                 name="email"
                                 placeholder="Enter your email"
@@ -56,6 +63,7 @@ function Login() {
                         <div className="flex items-center gap-2 bg-[#ffebdfad] border border-white/40 rounded-full px-4 py-2">
                             <Lock size={18} className="text-brown" />
                             <input
+                                onChange={handleChange}
                                 type="password"
                                 name="password"
                                 placeholder="Enter your password"

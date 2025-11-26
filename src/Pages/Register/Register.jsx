@@ -1,39 +1,50 @@
 import { Mail, Lock, User } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { getAllUsers, getUser, saveAllUsers } from "../../utils/utils";
 import toast from "react-hot-toast";
+import { useState } from "react";
+import { supabase } from "../../supabase-client";
 
 function Register() {
     const navigate = useNavigate()
-    const handleSubmit = (e) => {
+    const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "" })
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
-        const { name, email, password, confirmPassword } = e.target;
+        const { name, email, password, confirmPassword } = form;
 
-        if (!name.value || !email.value || !password.value || !confirmPassword.value) {
+        if (!name || !email || !password || !confirmPassword) {
             toast.error('Please fill all fields!')
             return;
         }
-        if (password.value !== confirmPassword.value) {
-            toast.error('Password do not match!')
+        if(password !== confirmPassword){
+            toast.error('Password is not same as confirm password!')
             return;
         }
-        const allUsers = getAllUsers()        
-        
-        const isUserExists = getUser(email?.value)
-        
-        if(!isUserExists){
-            const user = {name: name.value, email: email.value, password: password.value}
-            allUsers?.unshift(user)
-            saveAllUsers(allUsers)
-            toast.success('Accound created successfully!')
-            navigate('/login')
+
+        // Register user
+        const {error: authError} = await supabase.auth.signUp({email, password})
+        if(authError){
+            toast.error(authError.message)
+            return
         }
-        else{
-            toast.error('User is already available. Please Login')
+
+        // save user to profile
+        const {error: dbError} = await supabase.from("profiles").insert({name, email})
+
+        if(dbError){
+            toast.error(authError.message)
+            return
         }
-        
+
+        toast.success("Account created successfully!")
+        toast.success("Verification email is sent to you!")
+        navigate('/login')
     };
+
+    function handleChange(e) {
+        setForm({ ...form, [e.target.name]: e.target.value })
+    }
 
     return (
         <section className="min-h-screen flex items-center justify-center bg-white/10 backdrop-blur-lg border border-white/20">
@@ -51,6 +62,7 @@ function Register() {
                         <div className="flex items-center gap-2 bg-[#ffebdfad] border border-white/40 rounded-full px-4 py-2">
                             <User size={18} className="text-brown" />
                             <input
+                                onChange={handleChange}
                                 type="text"
                                 name="name"
                                 placeholder="Enter your name"
@@ -65,6 +77,7 @@ function Register() {
                         <div className="flex items-center gap-2 bg-[#ffebdfad] border border-white/40 rounded-full px-4 py-2">
                             <Mail size={18} className="text-brown" />
                             <input
+                                onChange={handleChange}
                                 type="email"
                                 name="email"
                                 placeholder="Enter your email"
@@ -79,6 +92,7 @@ function Register() {
                         <div className="flex items-center gap-2 bg-[#ffebdfad] border border-white/40 rounded-full px-4 py-2">
                             <Lock size={18} className="text-brown" />
                             <input
+                                onChange={handleChange}
                                 type="password"
                                 name="password"
                                 placeholder="Create password"
@@ -93,6 +107,7 @@ function Register() {
                         <div className="flex items-center gap-2 bg-[#ffebdfad] border border-white/40 rounded-full px-4 py-2">
                             <Lock size={18} className="text-brown" />
                             <input
+                                onChange={handleChange}
                                 type="password"
                                 name="confirmPassword"
                                 placeholder="Re-enter password"
