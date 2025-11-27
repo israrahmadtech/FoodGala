@@ -1,38 +1,40 @@
 // src/pages/Contact.jsx
 import { MapPin, Phone, Mail } from "lucide-react"
 import toast from "react-hot-toast";
+import { supabase } from "../../supabase-client";
 
 function Contact() {
 
-  function handleContact(e){
-      e.preventDefault();
+  async function handleContact(e) {
+    e.preventDefault();
 
-      const form = e.target;
+    const form = e.target;
 
-      const name = form.name.value.trim();
-      const email = form.email.value.trim();
-      const subject = form.subject.value.trim();
-      const message = form.message.value.trim();
+    const name = form.name.value.trim();
+    const email = form.email.value.trim();
+    const subject = form.subject.value.trim();
+    const message = form.message.value.trim();
 
-      const newContact = {
-        id: Date.now(),
-        name,
-        email,
-        subject,
-        message,
-      };
+    if (!name || !email || !subject || !message) {
+      toast.error("All fields are required!");
+      return;
+    }
 
-      // Get old contacts
-      const previousContacts = JSON.parse(localStorage.getItem("contacts")) || [];
+    const { error } = await supabase
+      .from("contacts")
+      .insert([{ name, email, subject, message }]);
 
-      // Push new one
-      previousContacts.unshift(newContact);
+    if (error) {
+      console.error(error);
+      toast.error("Failed to send message");
+      return;
+    }
 
-      // Save in localStorage
-      localStorage.setItem("contacts", JSON.stringify(previousContacts));
+    toast.success("Your message has been submitted!", {
+      duration: 3000,
+    });
 
-      form.reset();
-      toast.success("Your message has been submitted!");
+    form.reset();
   }
 
   return (

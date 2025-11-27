@@ -59,7 +59,7 @@ function AdminNewsletter() {
   return (
     <section
       id="admin-newsletter"
-      className="bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6"
+      className="min-h-[91vh] bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6"
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-6">

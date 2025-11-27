@@ -115,7 +115,7 @@ export default function AdminItems() {
   const currentItems = items.slice(startIndex, startIndex + itemsPerPage);
 
   return (
-    <section className="min-h-[70vh] bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6">
+    <section className="min-h-[91vh] bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6">
 
       {/* Header */}
       <div className="flex items-center justify-between mb-6">

@@ -1,7 +1,7 @@
 // Pagination.jsx
 function Pagination({ currentPage, totalPages, onPageChange }) {
     return (
-        <div className="flex justify-center mt-6 gap-2">
+        <div className="flex justify-center flex-wrap mt-6 gap-2">
             {/* Prev Button */}
             <button
                 onClick={() => onPageChange(currentPage - 1)}

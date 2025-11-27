@@ -48,7 +48,7 @@ export default function ProfileImage({ userInfo, fetchUserInfo }) {
     }
 
     return (
-        <div className="relative w-48 h-48 rounded-full bg-green flex justify-center items-center">
+        <div className="relative w-48 h-48 rounded-full bg-green flex justify-center items-center mx-auto lg:mx-0">
 
             {!userInfo?.profile_img_url ? (
                 <h3 className="text-8xl text-white font-bold">

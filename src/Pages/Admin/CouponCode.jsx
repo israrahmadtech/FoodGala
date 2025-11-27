@@ -113,7 +113,7 @@ function CouponCode() {
     }
 
     return (
-        <section className="bg-white/40 min-h-[70vh] backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6">
+        <section className="bg-white/40 min-h-[91vh] backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6">
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-semibold text-brown">Coupon Codes</h2>

@@ -30,9 +30,10 @@ export default function AdminPannel() {
     if (currentUser && currentUser.role !== "admin") {
       navigate('/');
     }
-  }, [currentUser, navigate])
+  }, [session, currentUser, navigate])
   
   if (loading) return <div className="w-full"><img className="w-15 h-15 mx-auto" src={spinner} alt="" /></div>
+  if(!session) navigate('/')
 
   return (
     <section

@@ -1,25 +1,54 @@
+import { useEffect, useState } from "react";
 import { Package, ShoppingBag, Users, ClipboardList } from "lucide-react";
+import { supabase } from "../../supabase-client";
 import AdminOrders from "./AdminOrders";
 
 export default function Dashboard() {
-  const orders = JSON.parse(localStorage.getItem('orders')) || []
-  const bookings = JSON.parse(localStorage.getItem('bookings')) || []
-  const items = JSON.parse(localStorage.getItem('items')) || []
-  const users = JSON.parse(localStorage.getItem('allUsers')) || []
+  const [ordersCount, setOrdersCount] = useState(0);
+  const [bookingsCount, setBookingsCount] = useState(0);
+  const [itemsCount, setItemsCount] = useState(0);
+  const [usersCount, setUsersCount] = useState(0);
+
+  async function fetchCounts() {
+    // Orders count
+    const { count: orders } = await supabase
+      .from("orders")
+      .select("*", { count: "exact", head: true });
+    setOrdersCount(orders);
+
+    // Bookings count
+    const { count: bookings } = await supabase
+      .from("bookings")
+      .select("*", { count: "exact", head: true });
+    setBookingsCount(bookings);
+
+    // Items count
+    const { count: items } = await supabase
+      .from("dishes")
+      .select("*", { count: "exact", head: true });
+    setItemsCount(items);
+
+    // Users count (only from profiles)
+    const { count: users } = await supabase
+      .from("profiles")
+      .select("*", { count: "exact", head: true });
+    setUsersCount(users);
+  }
+
+  useEffect(() => {
+    fetchCounts();
+  }, []);
 
   const stats = [
-    { label: "Orders", value: orders?.length, icon: <ClipboardList className="w-6 h-6 text-white" />, color: "bg-green-600" },
-    { label: "Bookings", value: bookings?.length, icon: <ShoppingBag className="w-6 h-6 text-white" />, color: "bg-yellow-500" },
-    { label: "Items", value: items?.length, icon: <Package className="w-6 h-6 text-white" />, color: "bg-blue-500" },
-    { label: "Users", value: users?.length, icon: <Users className="w-6 h-6 text-white" />, color: "bg-purple-500" },
+    { label: "Orders", value: ordersCount, icon: <ClipboardList className="w-6 h-6 text-white" />, color: "bg-green-600" },
+    { label: "Bookings", value: bookingsCount, icon: <ShoppingBag className="w-6 h-6 text-white" />, color: "bg-yellow-500" },
+    { label: "Items", value: itemsCount, icon: <Package className="w-6 h-6 text-white" />, color: "bg-blue-500" },
+    { label: "Users", value: usersCount, icon: <Users className="w-6 h-6 text-white" />, color: "bg-purple-500" },
   ];
 
   return (
-    <section id="dashboard" className="space-y-8">
-      {/* Heading */}
+    <section id="dashboard" className="space-y-8 min-h-[91vh]">
       <h1 className="text-2xl font-bold text-gray-800">Dashboard Overview</h1>
-
-      {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {stats.map((s, i) => (
           <div
@@ -34,8 +63,7 @@ export default function Dashboard() {
           </div>
         ))}
       </div>
-
-      <AdminOrders/>
+      <AdminOrders />
     </section>
   );
 }

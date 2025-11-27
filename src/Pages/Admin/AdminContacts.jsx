@@ -1,43 +1,83 @@
 import { useState, useEffect } from "react";
 import { Mail, Trash2, User } from "lucide-react";
 import Pagination from "../../Components/Pagination/Pagination";
+import { supabase } from "../../supabase-client";
+import toast from "react-hot-toast";
 
 function AdminContacts() {
-
-  // Load from localStorage into state
-  const [contacts, setContacts] = useState(
-    JSON.parse(localStorage.getItem("contacts")) || []
-  );
-
+  const [contacts, setContacts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
+
   const itemsPerPage = 3;
 
-  // Update localStorage whenever contacts change
+  // Fetch contacts from Supabase
+  async function fetchContacts() {
+    setLoading(true);
+
+    const { data, error } = await supabase
+      .from("contacts")
+      .select("*")
+      .order("id", { ascending: false });
+
+    if (error) {
+      console.error(error);
+      toast.error("Failed to load contacts");
+      setLoading(false);
+      return;
+    }
+
+    setContacts(data);
+    setLoading(false);
+  }
+
+  // Delete one contact
+  async function handleDelete(id) {
+    if (!confirm("Are you sure you want to delete this message?")) return;
+
+    const { error } = await supabase
+      .from("contacts")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      console.error(error);
+      toast.error("Failed to delete");
+      return;
+    }
+
+    toast.success("Contact deleted!");
+    fetchContacts(); // refresh list
+  }
+
   useEffect(() => {
-    localStorage.setItem("contacts", JSON.stringify(contacts));
-  }, [contacts]);
+    fetchContacts();
+  }, []);
 
   // Pagination logic
   const totalPages = Math.ceil(contacts.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const currentContacts = contacts.slice(startIndex, startIndex + itemsPerPage);
 
-  // Delete contact
-  const handleDelete = (id) => {
-    const updated = contacts.filter((c) => c.id !== id);
-    setContacts(updated); // update state
-  };
-
   return (
     <section
       id="admin-contacts"
-      className="bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6"
+      className="min-h-[91vh] bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6"
     >
       <h2 className="text-xl font-semibold text-brown mb-6">Contacts</h2>
 
-      {currentContacts.length === 0 ? (
+      {/* Loading State */}
+      {loading && (
+        <p className="text-center text-brown">Loading messages...</p>
+      )}
+
+      {/* No Messages */}
+      {!loading && currentContacts.length === 0 && (
         <p className="text-center text-brown">No contact messages yet.</p>
-      ) : (
+      )}
+
+      {/* Messages List */}
+      {!loading && currentContacts.length > 0 && (
         <>
           <div className="grid gap-6">
             {currentContacts.map((contact) => (
@@ -51,7 +91,9 @@ function AdminContacts() {
                     <User size={22} className="text-brown" />
                   </div>
                   <div>
-                    <h3 className="text-brown font-semibold text-lg">{contact.name}</h3>
+                    <h3 className="text-brown font-semibold text-lg">
+                      {contact.name}
+                    </h3>
                     <p className="text-sm text-brown/80 flex items-center gap-1">
                       <Mail size={14} /> {contact.email}
                     </p>
@@ -64,14 +106,16 @@ function AdminContacts() {
                     <span className="font-medium text-brown">Subject:</span>{" "}
                     {contact.subject}
                   </p>
-                  <p className="mt-2 italic text-brown/70">“{contact.message}”</p>
+                  <p className="mt-2 italic text-brown/70">
+                    “{contact.message}”
+                  </p>
                 </div>
 
                 {/* Delete Button */}
-                <div className="mt-4">
+                <div className="mt-4 flex justify-end">
                   <button
                     onClick={() => handleDelete(contact.id)}
-                    className="flex items-center gap-1 bg-brown text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all ms-auto"
+                    className="flex items-center gap-1 bg-brown text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all"
                   >
                     <Trash2 size={16} /> Delete
                   </button>

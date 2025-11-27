@@ -33,7 +33,7 @@ function Login() {
     }
 
     return (
-        <section className="min-h-screen flex items-center justify-center bg-white/10 backdrop-blur-lg border border-white/20">
+        <section className="min-h-screen flex items-center justify-center bg-white/10 backdrop-blur-lg border border-white/20 px-2">
             <div className="w-full max-w-md bg-white/40 backdrop-blur-md border border-white/30 rounded-3xl shadow-xl p-8 mx-4">
                 {/* Title */}
                 <h2 className="text-2xl font-semibold text-center text-brown mb-6">
