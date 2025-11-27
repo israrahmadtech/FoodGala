@@ -17,23 +17,28 @@ function Register() {
             toast.error('Please fill all fields!')
             return;
         }
-        if(password !== confirmPassword){
+        if (password !== confirmPassword) {
             toast.error('Password is not same as confirm password!')
             return;
         }
 
         // Register user
-        const {error: authError} = await supabase.auth.signUp({email, password})
-        if(authError){
+        const { error: authError } = await supabase.auth.signUp({ email, password })
+        if (authError) {
             toast.error(authError.message)
             return
         }
 
         // save user to profile
-        const {error: dbError} = await supabase.from("profiles").insert({name, email})
+        const { error: dbError } = await supabase.from("profiles").insert({ name, email })
 
-        if(dbError){
-            toast.error(authError.message)
+        if (dbError) {
+            if (dbError.code === "23505") {
+                toast.error("Already available, Please login");
+                navigate("/login")
+            } else {
+                toast.error(dbError.message);
+            }
             return
         }
 

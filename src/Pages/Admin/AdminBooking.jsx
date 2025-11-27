@@ -1,18 +1,61 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Trash2 } from "lucide-react";
+import toast from "react-hot-toast";
 import Pagination from "../../Components/Pagination/Pagination";
+import { supabase } from "../../supabase-client";
 
 function AdminBooking() {
-  const bookings = JSON.parse(localStorage.getItem('bookings')) || []
-
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
+
   const itemsPerPage = 4;
 
-  // Pagination logic
+  // Fetch Bookings (Admin Only)
+  const fetchBookings = async () => {
+    setLoading(true);
+
+    const { data, error } = await supabase
+      .from("bookings")
+      .select("*")
+      .order("id", { ascending: false });
+
+    if (error) {
+      toast.error("Failed to load bookings");
+      console.error(error);
+    } else {
+      setBookings(data);
+    }
+
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchBookings();
+  }, []);
+
+  // Delete Booking
+  const handleDelete = async (id) => {
+    const { error } = await supabase
+      .from("bookings")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      toast.error("Failed to delete booking");
+      console.error(error);
+      return;
+    }
+
+    toast.success("Booking deleted!");
+    fetchBookings(); // refresh list
+  };
+
+  // Pagination Logic
   const startIndex = (currentPage - 1) * itemsPerPage;
   const currentBookings = bookings.slice(startIndex, startIndex + itemsPerPage);
   const totalPages = Math.ceil(bookings.length / itemsPerPage);
 
-  // 🔹 Pagination handler function
   const handlePageChange = (page) => {
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
@@ -26,7 +69,9 @@ function AdminBooking() {
     >
       <h2 className="text-xl font-semibold mb-4 text-gray-800">Recent Bookings</h2>
 
-      {bookings.length === 0 ? (
+      {loading ? (
+        <p className="text-gray-700 text-center">Loading bookings...</p>
+      ) : bookings.length === 0 ? (
         <p className="text-gray-700 text-center">No bookings available.</p>
       ) : (
         <>
@@ -52,19 +97,29 @@ function AdminBooking() {
                   </div>
                 </div>
 
-                <div className="text-sm text-gray-700">
+                <div className="text-sm text-gray-700 mb-2">
                   <p>
                     <span className="font-medium">Guests:</span> {booking.persons}
                   </p>
-                  {booking.request && (
-                    <p className="mt-1 italic text-gray-600">“{booking.request}”</p>
+                  {booking.message && (
+                    <p className="mt-1 italic text-gray-600">
+                      “{booking.message}”
+                    </p>
                   )}
                 </div>
+
+                {/* DELETE BUTTON */}
+                <button
+                  onClick={() => handleDelete(booking?.id)}
+                  className="flex items-center gap-1 bg-brown text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all"
+                >
+                  <Trash2 size={16} /> Delete
+                </button>
               </div>
             ))}
           </div>
 
-          {/* 🔹 Reusable Pagination Component */}
+          {/* Pagination */}
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}

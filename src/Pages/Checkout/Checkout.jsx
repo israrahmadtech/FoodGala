@@ -1,29 +1,30 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { CreditCard, Truck } from "lucide-react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import CouponCodeForm from "../../Components/CouponCodeForm/CouponCodeForm";
 import toast from "react-hot-toast";
+import { supabase } from "../../supabase-client";
+import { AuthContext } from "../../Context/AuthenticationContext";
 
 export default function Checkout() {
   const [appliedCoupon, setAppliedCoupon] = useState(null);
-  const navigate = useNavigate()
-  const { items, totalPrice, totalQuantity } = useSelector(state => state.cartSystem)
+  const navigate = useNavigate();
+  const { items, totalPrice, totalQuantity } = useSelector(state => state.cartSystem);
+  const { session } = useContext(AuthContext);
+  const userEmail = session?.user?.email;
 
   useEffect(() => {
-    if (totalQuantity === 0) navigate('/cart')
-  }, [totalQuantity])
+    if (totalQuantity === 0) navigate('/cart');
+  }, [totalQuantity]);
 
   const [paymentMethod, setPaymentMethod] = useState("bank");
-
   const delivery = 90;
-  // let total = totalPrice + delivery;
 
-  const handleOrder = (e) => {
+  const handleOrder = async (e) => {
     e.preventDefault();
 
     const formData = new FormData(e.target);
-
     const fullName = formData.get("fullName");
     const email = formData.get("email");
     const phone = formData.get("phone");
@@ -41,38 +42,38 @@ export default function Checkout() {
       discountValue = (totalPrice * discountNumber) / 100;
     }
 
-    const delivery = 90;
     const finalTotal = totalPrice + delivery - discountValue;
 
-    // Order object
+    // Prepare order for Supabase
     const newOrder = {
-      id: Date.now(),
-      customer: {
-        fullName,
-        email,
-        phone,
-        address,
-      },
-      items,
-      paymentMethod,
-      appliedCoupon,
-      deliveryCharge: delivery,
+      customer_name: fullName,
+      customer_email: email,
+      customer_phone: phone,
+      customer_address: address,
+      items: JSON.stringify(items), // store items as JSON string
+      payment_method: paymentMethod,
+      applied_coupon: appliedCoupon ? JSON.stringify(appliedCoupon) : null,
+      delivery_charge: delivery,
       discount: discountValue,
-      total: finalTotal,
-      date: new Date().toLocaleString(),
+      total: finalTotal
     };
 
-    // Save to LocalStorage
-    const prevOrders = JSON.parse(localStorage.getItem("orders")) || [];
-    prevOrders.unshift(newOrder);
+    // Insert into Supabase
+    const { data, error } = await supabase
+      .from("orders")
+      .insert([newOrder]);
 
-    localStorage.setItem("orders", JSON.stringify(prevOrders));
+    if (error) {
+      toast.error("Order placement failed: " + error.message);
+      console.error(error);
+      return;
+    }
 
     toast.success("Order placed successfully!");
 
-    // navigate to success page
-    if (paymentMethod === "bank") navigate('/bank-details')
-      else navigate('/order-success')
+    // Redirect based on payment method
+    if (paymentMethod === "bank") navigate('/bank-details');
+    else navigate('/order-success');
   };
 
   return (
@@ -94,6 +95,7 @@ export default function Checkout() {
             type="text"
             name="fullName"
             placeholder="Enter your name"
+            defaultValue={session?.user?.user_metadata?.fullName || ""}
             className="w-full p-3 rounded-xl border border-brown/30 text-brown outline-none focus:border-green-500 placeholder:text-gray-500 text-sm sm:text-base"
           />
         </div>
@@ -104,6 +106,7 @@ export default function Checkout() {
             type="email"
             name="email"
             placeholder="you@example.com"
+            defaultValue={userEmail || ""}
             className="w-full p-3 rounded-xl border border-brown/30 text-brown outline-none focus:border-green-500 placeholder:text-gray-500 text-sm sm:text-base"
           />
         </div>
