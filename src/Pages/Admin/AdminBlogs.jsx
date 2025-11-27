@@ -95,112 +95,113 @@ function AdminBlogs() {
     fetchBlogs();
 
   };
-  
 
-  return (<section className="bg-white/40 min-h-[70vh] backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6">
-    {/* Header */} <div className="flex items-center justify-between mb-6"> <h2 className="text-xl font-semibold text-brown">Blogs</h2> <button
-      onClick={handleAdd}
-      className="flex items-center gap-2 bg-green text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all"
-    > <Plus size={16} /> Add Blog </button> </div>
 
-    {/* Blog Cards */}
-    {blogs.length === 0 ? (
-      <p className="text-center text-brown">No blogs available.</p>
-    ) : (
-      <>
-        <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-          {currentBlogs.map((blog) => (
-            <div
-              key={blog.id}
-              className="bg-[#ffebdfad] rounded-3xl p-4 shadow-md border border-white/40 backdrop-blur-sm hover:bg-white/70 transition-all flex flex-col"
-            >
-              <img
-                src={blog.image}
-                alt={blog.title}
-                className="w-full h-44 object-cover rounded-2xl mb-4 shadow"
+  return (
+    <section className="bg-white/40 min-h-[91vh] backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6">
+      {/* Header */} <div className="flex items-center justify-between mb-6"> <h2 className="text-xl font-semibold text-brown">Blogs</h2> <button
+        onClick={handleAdd}
+        className="flex items-center gap-2 bg-green text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all"
+      > <Plus size={16} /> Add Blog </button> </div>
+
+      {/* Blog Cards */}
+      {blogs.length === 0 ? (
+        <p className="text-center text-brown">No blogs available.</p>
+      ) : (
+        <>
+          <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+            {currentBlogs.map((blog) => (
+              <div
+                key={blog.id}
+                className="bg-[#ffebdfad] rounded-3xl p-4 shadow-md border border-white/40 backdrop-blur-sm hover:bg-white/70 transition-all flex flex-col"
+              >
+                <img
+                  src={blog.image}
+                  alt={blog.title}
+                  className="w-full h-44 object-cover rounded-2xl mb-4 shadow"
+                />
+                <h3 className="text-brown font-semibold text-lg mb-1">{blog.title}</h3>
+                <p className="text-brown/80 text-sm mb-3 line-clamp-3">{blog.description}</p>
+                <div className="flex justify-between text-sm text-brown/70 mb-4">
+                  <span className="flex items-center gap-1">
+                    <User size={14} /> {blog.author}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Calendar size={14} /> {blog.created_at && new Date(blog.created_at).toLocaleDateString()}
+                  </span>
+                </div>
+                <div className="flex justify-end gap-2 mt-auto">
+                  <button
+                    onClick={() => handleEdit(blog)}
+                    className="flex items-center gap-1 bg-green text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all"
+                  >
+                    <Edit size={16} /> Edit
+                  </button>
+                  <button
+                    onClick={() => handleDelete(blog.id)}
+                    className="flex items-center gap-1 bg-brown text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all"
+                  >
+                    <Trash2 size={16} /> Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8">
+            <Pagination totalPages={totalPages} currentPage={currentPage} onPageChange={setCurrentPage} />
+          </div>
+        </>
+      )}
+
+      {/* Modal */}
+      {showModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl relative">
+            <h2 className="text-xl font-semibold text-brown mb-4">{editData ? "Edit Blog" : "Add Blog"}</h2>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <input
+                name="title"
+                type="text"
+                placeholder="Blog Title"
+                value={form.title}
+                onChange={handleChange}
+                className="p-3 border rounded-lg outline-none focus:border-green-500"
+                required
               />
-              <h3 className="text-brown font-semibold text-lg mb-1">{blog.title}</h3>
-              <p className="text-brown/80 text-sm mb-3 line-clamp-3">{blog.description}</p>
-              <div className="flex justify-between text-sm text-brown/70 mb-4">
-                <span className="flex items-center gap-1">
-                  <User size={14} /> {blog.author}
-                </span>
-                <span className="flex items-center gap-1">
-                  <Calendar size={14} /> {blog.created_at && new Date(blog.created_at).toLocaleDateString()}
-                </span>
+              <input
+                name="imageFile"
+                type="file"
+                accept="image/*"
+                onChange={handleChange}
+                className="p-3 border rounded-lg outline-none focus:border-green-500"
+              />
+              <textarea
+                name="desc"
+                placeholder="Blog Description"
+                value={form.desc}
+                onChange={handleChange}
+                className="p-3 border rounded-lg outline-none focus:border-green-500 h-24"
+                required
+              />
+              <input
+                name="author"
+                type="text"
+                placeholder="Author"
+                value={form.author}
+                onChange={handleChange}
+                className="p-3 border rounded-lg outline-none focus:border-green-500"
+                required
+              />
+              <div className="flex justify-end gap-3 mt-4">
+                <button type="button" className="px-4 py-2 rounded-lg bg-gray-300 hover:bg-gray-400" onClick={() => setShowModal(false)}>Cancel</button>
+                <button type="submit" className="px-4 py-2 rounded-lg bg-green text-white hover:opacity-90">{editData ? "Save" : "Add"}</button>
               </div>
-              <div className="flex justify-end gap-2 mt-auto">
-                <button
-                  onClick={() => handleEdit(blog)}
-                  className="flex items-center gap-1 bg-green text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all"
-                >
-                  <Edit size={16} /> Edit
-                </button>
-                <button
-                  onClick={() => handleDelete(blog.id)}
-                  className="flex items-center gap-1 bg-brown text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all"
-                >
-                  <Trash2 size={16} /> Delete
-                </button>
-              </div>
-            </div>
-          ))}
+            </form>
+          </div>
         </div>
-
-        <div className="mt-8">
-          <Pagination totalPages={totalPages} currentPage={currentPage} onPageChange={setCurrentPage} />
-        </div>
-      </>
-    )}
-
-    {/* Modal */}
-    {showModal && (
-      <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
-        <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl relative">
-          <h2 className="text-xl font-semibold text-brown mb-4">{editData ? "Edit Blog" : "Add Blog"}</h2>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <input
-              name="title"
-              type="text"
-              placeholder="Blog Title"
-              value={form.title}
-              onChange={handleChange}
-              className="p-3 border rounded-lg outline-none focus:border-green-500"
-              required
-            />
-            <input
-              name="imageFile"
-              type="file"
-              accept="image/*"
-              onChange={handleChange}
-              className="p-3 border rounded-lg outline-none focus:border-green-500"
-            />
-            <textarea
-              name="desc"
-              placeholder="Blog Description"
-              value={form.desc}
-              onChange={handleChange}
-              className="p-3 border rounded-lg outline-none focus:border-green-500 h-24"
-              required
-            />
-            <input
-              name="author"
-              type="text"
-              placeholder="Author"
-              value={form.author}
-              onChange={handleChange}
-              className="p-3 border rounded-lg outline-none focus:border-green-500"
-              required
-            />
-            <div className="flex justify-end gap-3 mt-4">
-              <button type="button" className="px-4 py-2 rounded-lg bg-gray-300 hover:bg-gray-400" onClick={() => setShowModal(false)}>Cancel</button>
-              <button type="submit" className="px-4 py-2 rounded-lg bg-green text-white hover:opacity-90">{editData ? "Save" : "Add"}</button>
-            </div>
-          </form>
-        </div>
-      </div>
-    )}
-  </section>
+      )}
+    </section>
 
   );
 }

@@ -74,7 +74,7 @@ export default function ProfileInfo() {
         <div className="flex flex-col gap-6">
             <h1 className="text-2xl font-semibold text-brown">Profile Info</h1>
 
-            <div className="flex justify-between items-center gap-10 bg-white/30 backdrop-blur-md p-6 rounded-2xl border border-white/30 shadow-md">
+            <div className="flex justify-between items-start lg:items-center flex-col-reverse lg:flex-row gap-10 bg-white/30 backdrop-blur-md p-6 rounded-2xl border border-white/30 shadow-md">
                 <div className="flex flex-col gap-4">
                     {/* Name */}
                     <div className="flex flex-col">

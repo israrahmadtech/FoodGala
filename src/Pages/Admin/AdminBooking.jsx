@@ -65,7 +65,7 @@ function AdminBooking() {
   return (
     <section
       id="admin-bookings"
-      className="bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6"
+      className="min-h-[91vh] bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6"
     >
       <h2 className="text-xl font-semibold mb-4 text-gray-800">Recent Bookings</h2>
 

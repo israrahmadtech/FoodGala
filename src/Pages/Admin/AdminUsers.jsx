@@ -4,6 +4,8 @@ import Pagination from "../../Components/Pagination/Pagination";
 import { supabase } from "../../supabase-client";
 import toast from "react-hot-toast";
 import UserImage from "./UserImage";
+const projectUrl = import.meta.env.VITE_SUPABASE_PROJECT_URL
+const apiKey = import.meta.env.VITE_SUPABASE_API_KEY
 
 function AdminUsers() {
   const [users, setUsers] = useState([])
@@ -57,45 +59,26 @@ function AdminUsers() {
   }
 
   async function handleRemoveByEmail(email) {
-    if (!confirm("Are you sure you want to remove this user?")) return;
+    if (!confirm("Are you sure?")) return;
 
-    const { data: authData, error: fetchError } = await supabase
-      .from('auth.users')
-      .select('id')
-      .eq('email', email)
-      .single();
+    const res = await fetch(`${projectUrl}/functions/v1/delete-user`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": apiKey,
+        "Authorization": `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({ email })
+    });
 
-    if (fetchError || !authData) {
-      console.error(fetchError);
-      toast.error("Failed to find auth user");
+    if (!res.ok) {
+      toast.error("Failed to delete user");
       return;
     }
 
-    const authId = authData.id;
-
-    const { error: profileError } = await supabase
-      .from('profiles')
-      .delete()
-      .eq('email', email);
-
-    if (profileError) {
-      console.error(profileError);
-      toast.error("Failed to remove profile");
-      return;
-    }
-
-    const { error: authError } = await supabase.auth.admin.deleteUser(authId);
-
-    if (authError) {
-      console.error(authError);
-      toast.error("Profile deleted but failed to remove auth user");
-      return;
-    }
-
-    toast.success("User removed successfully!");
-    fetchProfiles(); // refresh list
+    toast.success("User deleted!");
+    fetchProfiles();
   }
-
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -105,8 +88,7 @@ function AdminUsers() {
   const currentUsers = users?.slice(startIndex, startIndex + usersPerPage);
 
   return (
-
-    <section className="bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6">
+    <section className="min-h-[91vh] bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6">
       <h2 className="text-xl font-semibold text-brown mb-6">Users</h2>
 
       {currentUsers?.length === 0 ? (
