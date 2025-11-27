@@ -8,7 +8,7 @@ import UserImage from "./UserImage";
 function AdminUsers() {
   const [users, setUsers] = useState([])
   const [showModal, setShowModal] = useState(false)
-  const [editForm, setEditForm] = useState({ name: "", role: "", email: ""})
+  const [editForm, setEditForm] = useState({ name: "", role: "", email: "" })
 
   async function fetchProfiles() {
     const { data, error } = await supabase.from("profiles").select("*")
@@ -34,18 +34,18 @@ function AdminUsers() {
   async function handleSubmit(e) {
     e.preventDefault()
     // update name
-    if(editForm.name){
-      const {error} = await supabase.from("profiles").update({name: editForm.name}).eq("email", editForm.email)
-      if(error) {
+    if (editForm.name) {
+      const { error } = await supabase.from("profiles").update({ name: editForm.name }).eq("email", editForm.email)
+      if (error) {
         toast.error(error.message)
         return
       }
     }
 
     // update role
-    if(editForm.role){
-      const {error} = await supabase.from("profiles").update({role: editForm.role}).eq("email", editForm.email)
-      if(error){
+    if (editForm.role) {
+      const { error } = await supabase.from("profiles").update({ role: editForm.role }).eq("email", editForm.email)
+      if (error) {
         toast.error(error.message)
         return
       }
@@ -56,30 +56,71 @@ function AdminUsers() {
     fetchProfiles()
   }
 
+  async function handleRemoveByEmail(email) {
+    if (!confirm("Are you sure you want to remove this user?")) return;
+
+    const { data: authData, error: fetchError } = await supabase
+      .from('auth.users')
+      .select('id')
+      .eq('email', email)
+      .single();
+
+    if (fetchError || !authData) {
+      console.error(fetchError);
+      toast.error("Failed to find auth user");
+      return;
+    }
+
+    const authId = authData.id;
+
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .delete()
+      .eq('email', email);
+
+    if (profileError) {
+      console.error(profileError);
+      toast.error("Failed to remove profile");
+      return;
+    }
+
+    const { error: authError } = await supabase.auth.admin.deleteUser(authId);
+
+    if (authError) {
+      console.error(authError);
+      toast.error("Profile deleted but failed to remove auth user");
+      return;
+    }
+
+    toast.success("User removed successfully!");
+    fetchProfiles(); // refresh list
+  }
+
+
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const usersPerPage = 8;
-  const totalPages = Math.ceil(users.length / usersPerPage);
+  const totalPages = Math.ceil(users?.length / usersPerPage);
   const startIndex = (currentPage - 1) * usersPerPage;
-  const currentUsers = users.slice(startIndex, startIndex + usersPerPage);
+  const currentUsers = users?.slice(startIndex, startIndex + usersPerPage);
 
   return (
 
     <section className="bg-white/40 backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6">
       <h2 className="text-xl font-semibold text-brown mb-6">Users</h2>
 
-      {currentUsers.length === 0 ? (
+      {currentUsers?.length === 0 ? (
         <p className="text-brown text-center">No users available.</p>
       ) : (
         <>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {currentUsers.map((user) => (
+            {currentUsers?.map((user) => (
               <div
-                key={user.id}
+                key={user?.id}
                 className="relative bg-[#ffebdfad] hover:bg-white/70 transition-all rounded-4xl shadow-md p-6 flex flex-col items-center text-center"
               >
                 {/* Profile Image OR Default Icon */}
-                {user.profile_img_url ? (
+                {user?.profile_img_url ? (
                   <UserImage
                     userInfo={user}
                     fetchProfiles={fetchProfiles}
@@ -91,11 +132,11 @@ function AdminUsers() {
                 )}
 
                 <button className="absolute top-3 right-3 gap-1 text-white text-sm">
-                    <span className={`capitalize px-2 rounded-full ${user.role == "admin" ? "bg-brown" : "bg-green"}`}>{user?.role}</span>
+                  <span className={`capitalize px-2 rounded-full ${user?.role == "admin" ? "bg-brown" : "bg-green"}`}>{user?.role}</span>
                 </button>
                 <h3 className="text-brown text-lg font-semibold">{user?.name}</h3>
                 <p className="text-sm text-brown/80">{user?.email}</p>
-                <p className="text-sm text-brown/80">{user?.created_at && new Date(user.created_at).toLocaleDateString()}</p>
+                <p className="text-sm text-brown/80">{user?.created_at && new Date(user?.created_at).toLocaleDateString()}</p>
 
                 <div className="flex justify-center gap-2 mt-5 w-full">
                   <button type="button"
@@ -106,7 +147,7 @@ function AdminUsers() {
                   </button>
 
                   <button
-                    onClick={() => handleRemove(user.id)}
+                    onClick={() => handleRemoveByEmail(user?.email)}
                     className="flex items-center justify-center gap-1 bg-brown text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all w-[48%]"
                   >
                     <Trash2 size={16} /> Remove

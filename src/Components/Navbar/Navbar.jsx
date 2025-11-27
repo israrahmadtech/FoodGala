@@ -1,14 +1,16 @@
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import './Navbar.css'
 import { useSelector } from 'react-redux'
 import { ShoppingCart } from 'lucide-react'
-import wahabImg from '../../assets/WahabRefine.png'
 import { AuthContext } from '../../Context/AuthenticationContext'
+import { supabase } from '../../supabase-client'
+import toast from 'react-hot-toast'
 
 function Navbar() {
-    const {session} = useContext(AuthContext)
+    const { session } = useContext(AuthContext)
     const [showMenu, setShowMenu] = useState(false)
+    const [currentUser, setCurrentUser] = useState(null)
 
     const { items } = useSelector(state => state.cartSystem)
 
@@ -19,6 +21,22 @@ function Navbar() {
         { path: "/blogs", label: 'Blogs' },
         { path: "/contact", label: 'Contact' },
     ];
+
+    async function getProfileImage() {
+        const { data, error } = await supabase.from('profiles').select("*").eq('email', session?.user.email).single()
+
+        if (error) {
+            toast.error("Profile image not found")
+            return
+        }
+        setCurrentUser(data)
+    }
+    useEffect(() => {
+        if (session) {
+            getProfileImage()
+        }
+    }, [session])
+
     return (
         <header id='header' className='w-full sticky top-0 z-10000 py-5 bg-[#bb7244] backdrop-blur-[20px] border border-white/20'>
             <div className="container flex justify-between items-center  ">
@@ -43,12 +61,16 @@ function Navbar() {
                     {
                         session ?
                             <NavLink to='/profile'>
-                                <button className='flex items-center justify-center w-10 h-10 rounded-full overflow-hidden border-2 border-white'>
-                                    <img
-                                        src={wahabImg}
-                                        alt='Profile'
-                                        className='w-full h-full object-cover'
-                                    />
+                                <button className='flex items-center justify-center w-10 h-10 rounded-full bg-green overflow-hidden border-2 border-white'>
+                                    {
+                                        currentUser?.profile_img_url ?
+                                            <img
+                                                src={currentUser?.profile_img_url}
+                                                alt='Profile'
+                                                className='w-full h-full object-cover'
+                                            /> :
+                                            <h3 className='text-lg font-bold'>{currentUser?.name[0]}</h3>
+                                    }
                                 </button>
                             </NavLink> :
                             <NavLink onClick={() => setShowMenu(false)} to='/register'>Login/Register</NavLink>

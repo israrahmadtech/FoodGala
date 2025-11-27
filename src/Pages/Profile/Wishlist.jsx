@@ -1,22 +1,47 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
+import toast from "react-hot-toast";
 import MenuCard from "../../Components/MenuCard/MenuCard";
+import { supabase } from "../../supabase-client";
+import { AuthContext } from "../../Context/AuthenticationContext";
 
 function Wishlist() {
+    const { session, loading } = useContext(AuthContext);
+    const userEmail = session?.user?.email;
+
     const [wishlistItems, setWishlistItems] = useState([]);
-    const email = localStorage.getItem("emailToken");
+    const [fetching, setFetching] = useState(true);
 
+    // Fetch wishlist from Supabase
     useEffect(() => {
-        if (!email) return;
+        if (!userEmail) return;
 
-        // Get wishlist from localStorage
-        const wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+        const fetchWishlist = async () => {
+            setFetching(true);
+            const { data, error } = await supabase
+                .from("wishlist")
+                .select("*")
+                .eq("email", userEmail)
+                .order("created_at", { ascending: false });
 
-        // Find wishlist of current user
-        const currentUserWishlist = wishlist.find(user => user.email === email);
+            if (error) {
+                console.error(error);
+                toast.error("Failed to fetch wishlist");
+            } else {
+                setWishlistItems(data);
+            }
+            setFetching(false);
+        };
 
-        // Set items or empty array
-        setWishlistItems(currentUserWishlist?.items || []);
-    }, [email]);
+        fetchWishlist();
+    }, [userEmail]);
+
+    if (loading || fetching) {
+        return (
+            <div className="text-center py-20 text-gray-500">
+                Loading your wishlist...
+            </div>
+        );
+    }
 
     return (
         <div className="flex flex-col gap-4">

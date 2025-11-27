@@ -1,41 +1,39 @@
 import toast from 'react-hot-toast';
 import Button from '../Button/Button'
 import './Booking.css'
+import { supabase } from '../../supabase-client';
 
 function Booking() {
-
-    const handleBooking = (e) => {
+    const handleBooking = async (e) => {
         e.preventDefault();
 
         const form = e.target;
 
-        // Form values directly from event
-        const {name, phone, persons, date, time, request} = form
+        const { name, phone, persons, date, time, message } = form;
 
-        // Prepare booking object
         const newBooking = {
-            id: Date.now(),
             name: name.value,
             phone: phone.value,
             persons: persons.value,
             date: date.value,
             time: time.value,
-            request: request.value
+            message: message.value || null
         };
 
-        // Get previous bookings
-        const savedBookings = JSON.parse(localStorage.getItem("bookings")) || [];
+        // Insert into Supabase
+        const { data, error } = await supabase
+            .from("bookings")
+            .insert(newBooking);
 
-        // Add new booking
-        savedBookings.unshift(newBooking);
+        if (error) {
+            console.error(error);
+            toast.error("Booking failed: " + error.message);
+            return;
+        }
 
-        // Save back to localStorage
-        localStorage.setItem("bookings", JSON.stringify(savedBookings));
-
-        // Reset form
+        // Success
+        toast.success("Booked successfully!");
         form.reset();
-
-        toast?.success("Booked successful!");
     };
 
     return (
@@ -78,6 +76,7 @@ function Booking() {
                         <option value="3" className='text-black'>3 Persons</option>
                         <option value="4" className='text-black'>4 Persons</option>
                         <option value="5" className='text-black'>5 Persons</option>
+                        <option value="More persons" className='text-black'>More Persons</option>
                     </select>
 
                     <input
@@ -97,10 +96,10 @@ function Booking() {
                 </div>
 
                 <textarea
-                    name="request"
+                    name="message"
                     rows='5'
                     className='resize-none placeholder:text-gray-200 mb-4 w-full border border-green text-md p-4 outline-0 rounded-xl focus:border-green-500'
-                    placeholder='Special Request'
+                    placeholder='Special Message'
                 ></textarea>
 
                 <div className="text-center">

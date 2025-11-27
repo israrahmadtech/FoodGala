@@ -1,56 +1,85 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import toast from "react-hot-toast";
+import { AuthContext } from "../../Context/AuthenticationContext";
+import { supabase } from "../../supabase-client";
 
 function WishlistButton({ dish }) {
-    const email = localStorage.getItem("emailToken");
+    const { session } = useContext(AuthContext);
+    const userEmail = session?.user?.email;
 
-    // Initialize state based on localStorage
     const [isWishlisted, setIsWishlisted] = useState(false);
 
+    // Check if the dish is already in the wishlist
     useEffect(() => {
-        if (!email) return;
-        const wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
-        const userWishlist = wishlist.find(u => u.email === email);
-        const exists = userWishlist?.items?.some(item => item.id === dish.id);
-        setIsWishlisted(exists || false);
-    }, [email, dish.id]);
+        if (!session || !userEmail) return;
 
-    const handleWishlist = () => {
-        if (!email) {
+        const checkWishlist = async () => {
+            const { data, error } = await supabase
+                .from("wishlist")
+                .select("*")
+                .eq("email", userEmail)
+                .eq("id", dish.id)
+                .maybeSingle();
+
+            if (!error && data) {
+                setIsWishlisted(true);
+            } else {
+                setIsWishlisted(false);
+            }
+        };
+
+            checkWishlist();
+    }, [userEmail, dish.id, session]);
+
+    // Add/Remove wishlist item
+    const handleWishlist = async () => {
+        if (!userEmail) {
             toast.error("Please login first!");
             return;
         }
 
-        let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
-        let userWishlist = wishlist.find(u => u.email === email);
+        if (isWishlisted) {
+            // Remove from wishlist
+            const { error } = await supabase
+                .from("wishlist")
+                .delete()
+                .eq("email", userEmail)
+                .eq("id", dish.id);
 
-        if (!userWishlist) {
-            // First-time wishlist for this user
-            wishlist.push({ email, items: [dish] });
-            setIsWishlisted(true);
-            toast.success("Added to wishlist!");
-        } else {
-            const isInWishlist = userWishlist.items.some(item => item.id === dish.id);
-
-            if (isInWishlist) {
-                // Remove from wishlist
-                userWishlist.items = userWishlist.items.filter(item => item.id !== dish.id);
-                setIsWishlisted(false);
-                toast.error("Removed from wishlist!");
+            if (error) {
+                toast.error("Failed to remove from wishlist");
             } else {
-                // Add to wishlist
-                userWishlist.items.push(dish);
-                setIsWishlisted(true);
+                toast.success("Removed from wishlist!");
+                setIsWishlisted(false);
+            }
+        } else {
+            // Add to wishlist
+            const { error } = await supabase
+                .from("wishlist")
+                .insert({
+                    id: dish.id,
+                    email: userEmail,
+                    name: dish.name,
+                    price: dish.price,
+                    image: dish.image,
+                    rating: dish.rating
+                });
+
+            if (error) {
+                toast.error("Failed to add to wishlist");
+            } else {
                 toast.success("Added to wishlist!");
+                setIsWishlisted(true);
             }
         }
-
-        localStorage.setItem("wishlist", JSON.stringify(wishlist));
     };
 
     return (
         <button className="wishlist" onClick={handleWishlist}>
-            <i className={`text-xl text-brown fa-heart ${isWishlisted ? "fa-solid" : "fa-regular"}`}></i>
+            <i
+                className={`text-xl text-brown fa-heart ${isWishlisted ? "fa-solid" : "fa-regular"
+                    }`}
+            ></i>
         </button>
     );
 }

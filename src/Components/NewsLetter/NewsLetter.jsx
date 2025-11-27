@@ -19,6 +19,25 @@ function NewsLetter() {
 
         setLoading(true);
 
+        // --- Check if email already exists
+        const { data: existingEmail, error: checkError } = await supabase
+            .from('news-letters')
+            .select('*')
+            .eq('email', email)
+            .maybeSingle();
+
+        if (checkError) {
+            toast.error(checkError.message);
+            setLoading(false);
+            return;
+        }
+
+        if (existingEmail) {
+            toast.error("This email is already subscribed!");
+            setLoading(false);
+            return;
+        }
+
         // --- Insert subscriber into Supabase
         const { data, error } = await supabase
             .from('news-letters')
@@ -26,7 +45,6 @@ function NewsLetter() {
 
         if (error) {
             toast.error("Subscription failed: " + error.message);
-            console.log(error);
         } else {
             toast.success("Subscribed Successfully!");
             setEmail("");
@@ -34,6 +52,7 @@ function NewsLetter() {
 
         setLoading(false);
     };
+
 
     return (
         <section id='news-letter' className='container overflow-hidden'>

@@ -1,72 +1,116 @@
 import { useState, useEffect } from "react";
 import { Edit3, Trash2, Plus, Tag } from "lucide-react";
 import Pagination from "../../Components/Pagination/Pagination";
+import toast from "react-hot-toast";
+import { supabase } from "../../supabase-client";
 
 function CouponCode() {
     const [coupons, setCoupons] = useState([]);
     const [showModal, setShowModal] = useState(false);
     const [editData, setEditData] = useState(null);
+    const [loading, setLoading] = useState(true);
 
-    // Load coupons once
-    useEffect(() => {
-        const saved = JSON.parse(localStorage.getItem("coupons")) || [];
-        setCoupons(saved);
-    }, []);
+    // Load coupons from Supabase
+    const fetchCoupons = async () => {
+        setLoading(true);
+        const { data, error } = await supabase
+            .from("coupons")
+            .select("*")
+            .order("code", { ascending: false });
 
-    // Save only when coupons has real data (not empty array on first render)
-    useEffect(() => {
-        if (coupons.length > 0) {
-            localStorage.setItem("coupons", JSON.stringify(coupons));
+        if (error) {
+            toast.error("Failed to fetch coupons");
+            console.error(error);
+        } else {
+            setCoupons(data);
         }
-    }, [coupons]);
-
-    const handleRemove = (id) => {
-        const updated = coupons.filter((c) => c.id !== id);
-        setCoupons(updated);
+        setLoading(false);
     };
 
+    useEffect(() => {
+        fetchCoupons();
+    }, []);
+
+    // Delete coupon
+    const handleRemove = async (code) => {
+        const { error } = await supabase.from("coupons").delete().eq("code", code);
+        if (error) {
+            toast.error("Failed to delete coupon");
+            console.error(error);
+        } else {
+            toast.success("Coupon deleted!");
+            setCoupons(coupons.filter((c) => c.code !== code));
+        }
+    };
+
+    // Open edit modal
     const handleEdit = (coupon) => {
         setEditData(coupon);
         setShowModal(true);
     };
 
+    // Open add modal
     const handleAddCoupon = () => {
         setEditData(null);
         setShowModal(true);
     };
 
-    const handleSubmit = (e) => {
+    // Add or edit coupon
+    const handleSubmit = async (e) => {
         e.preventDefault();
         const form = e.target;
 
         const newData = {
-            id: editData ? editData.id : Date.now(),
-            code: form.code.value,
-            discount: form.discount.value,
-            description: form.description.value,
+            code: form.code.value.trim(),
+            discount: parseInt(form.discount.value),
+            description: form.description.value.trim(),
         };
 
+        if (!newData.code || isNaN(newData.discount)) {
+            toast.error("Please provide valid code and discount");
+            return;
+        }
+
         if (editData) {
-            // Edit Mode
-            const updated = coupons.map((c) =>
-                c.id === editData.id ? newData : c
-            );
-            setCoupons(updated);
+            // Update existing coupon
+            const { error } = await supabase
+                .from("coupons")
+                .update(newData)
+                .eq("code", editData.code);
+
+            if (error) {
+                toast.error("Failed to update coupon");
+                console.error(error);
+            } else {
+                toast.success("Coupon updated!");
+                fetchCoupons();
+            }
         } else {
-            // Add Mode
-            setCoupons([newData, ...coupons]);
+            // Add new coupon
+            const { error } = await supabase.from("coupons").insert(newData);
+            if (error) {
+                toast.error("Failed to add coupon");
+                console.error(error);
+            } else {
+                toast.success("Coupon added!");
+                fetchCoupons();
+            }
         }
 
         setShowModal(false);
     };
 
-    // Pagination Logic
+    // 🔹 Pagination
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 6;
-    
+
     const totalPages = Math.ceil(coupons.length / itemsPerPage);
     const startIndex = (currentPage - 1) * itemsPerPage;
     const paginatedCoupons = coupons.slice(startIndex, startIndex + itemsPerPage);
+
+    if (loading) {
+        return <p className="text-center py-20 text-gray-500">Loading coupons...</p>;
+    }
 
     return (
         <section className="bg-white/40 min-h-[70vh] backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6">
@@ -88,9 +132,9 @@ function CouponCode() {
                 <>
                     {/* Coupon Grid */}
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-8">
-                        {paginatedCoupons.map((coupon) => (
+                        {paginatedCoupons.map((coupon, index) => (
                             <div
-                                key={coupon.id}
+                                key={index+"_"+coupon.code}
                                 className="bg-[#ffebdfad] hover:bg-white/70 transition-all rounded-4xl shadow-md p-7 flex flex-col items-center text-center"
                             >
                                 <Tag size={34} className="text-brown" />
@@ -113,7 +157,7 @@ function CouponCode() {
                                     </button>
 
                                     <button
-                                        onClick={() => handleRemove(coupon.id)}
+                                        onClick={() => handleRemove(coupon.code)}
                                         className="flex items-center justify-center gap-1 bg-brown text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all w-[48%]"
                                     >
                                         <Trash2 size={16} /> Delete
@@ -140,7 +184,6 @@ function CouponCode() {
                             {editData ? "Edit Coupon" : "Add Coupon"}
                         </h2>
 
-                        {/* Coupon Form */}
                         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                             <input
                                 name="code"
@@ -152,8 +195,8 @@ function CouponCode() {
 
                             <input
                                 name="discount"
-                                type="text"
-                                placeholder="Discount (e.g. 20%)"
+                                type="number"
+                                placeholder="Discount (e.g. 20)"
                                 defaultValue={editData?.discount || ""}
                                 className="p-3 border rounded-lg outline-none focus:border-green-500"
                             />

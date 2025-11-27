@@ -28,13 +28,9 @@ import Settings from './Pages/Profile/Settings'
 import CouponCode from './Pages/Admin/CouponCode'
 import BankDetails from './Pages/BankDetails/BankDetails'
 import OrderSuccess from './Pages/OrderSuccess/OrderSuccess'
-import { items } from './data'
-import { blogs } from './blogs'
 import ProtectProfile from './Pages/Profile/ProtectProfile'
 
 function App() {
-  localStorage.setItem('items', JSON.stringify(items))
-  localStorage.setItem('blogs', JSON.stringify(blogs))
   
   return (
     <>
