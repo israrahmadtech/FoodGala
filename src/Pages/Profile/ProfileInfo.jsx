@@ -18,7 +18,7 @@ export default function ProfileInfo() {
         if (isEditing) {
             setForm({ ...form, name: userInfo.name, password: userInfo.password })
         }
-    }, [isEditing]) // Stucked here
+    }, [isEditing]) 
 
     // fetch user info
     async function fetchUserInfo() {
@@ -80,17 +80,24 @@ export default function ProfileInfo() {
 
     // REAL TIME
     useEffect(() => {
-        const channel = supabase
-            .channel("wishlist-listener")
-            .on("postgres_changes", { event: "*", schema: "public", table: "profiles" },
-                (payload) => {
-                    fetchUserInfo()
-                }
-            )
-            .subscribe()
+        if (!session?.user?.email) return;
 
-        return () => supabase.removeChannel(channel)
-    }, [])
+        const channel = supabase
+            .channel("profile-changes")
+            .on(
+                "postgres_changes",
+                {
+                    event: "*",
+                    schema: "public",
+                    table: "profiles",
+                    filter: `email=eq.${session.user.email}`, // IMPORTANT!!
+                },
+                () => fetchUserInfo()
+            )
+            .subscribe();
+
+        return () => supabase.removeChannel(channel);
+    }, [session]);
 
     return (
         <div className="flex flex-col gap-6">

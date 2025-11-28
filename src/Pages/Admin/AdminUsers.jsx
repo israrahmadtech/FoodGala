@@ -140,12 +140,12 @@ function AdminUsers() {
                     <Edit3 size={16} /> Edit
                   </button>
 
-                  <button
+                  {/* <button
                     onClick={() => handleRemoveByEmail(user?.email)}
                     className="flex items-center justify-center gap-1 bg-brown text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all w-[48%]"
                   >
                     <Trash2 size={16} /> Remove
-                  </button>
+                  </button> */}
                 </div>
               </div>
             ))}
