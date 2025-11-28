@@ -51,7 +51,7 @@ function Menu() {
         <h2 className="font-bold text-white mt-4 leading-tight" style={{ textShadow: '0 0 5px #000' }}>Our Special Dishes</h2>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-x-10 gap-y-30 mb-15 mt-25">
+      <div className="menu-cards-container flex flex-wrap justify-center gap-x-10 gap-y-30 mb-15 mt-25">
         {
           location?.pathname?.includes('menu') ?
             dishes?.map(dish => (

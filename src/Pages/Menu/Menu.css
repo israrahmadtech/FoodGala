@@ -4,3 +4,47 @@
 .menu-card .more{
     font-size: clamp(0.9rem, calc(3vw), 1.2rem);
 }
+
+#menu .small-add-to-cart{
+    display: none;
+}
+
+@media (max-width: 930px) {
+    .menu-cards-container{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}
+@media (max-width: 830px) {
+    .add-to-cart{
+        display: none;
+    }
+    #menu .small-add-to-cart{
+    display: inline-block;
+    }
+}
+@media (max-width: 700px){
+    .menu-cards-container{
+        column-gap: 10px;
+    }
+    #menu{
+        max-width: 90% !important;
+    }
+}
+@media (max-width: 600px){
+    #menu{
+        max-width: 98% !important;
+    }
+    #menu .menu-card .content h3,
+    #menu .menu-card .content p{
+        font-size: 3.5vw;
+    }
+}
+@media (max-width: 500px){
+    #menu .menu-cards-container{
+        row-gap: 15vw;
+    }
+    #menu .menu-card{
+        padding: 4vw;
+    }
+}
