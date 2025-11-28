@@ -8,74 +8,88 @@ export default function ProfileInfo() {
     const { session } = useContext(AuthContext)
     const [loading, setLoading] = useState(false)
 
-    //  Local states
+    // Local states
     const [form, setForm] = useState({ name: "", email: "", password: "" })
-    const [isEditing, setIsEditing] = useState(false);
-
+    const [isEditing, setIsEditing] = useState(false)
     const [userInfo, setUserInfo] = useState(null)
 
     useEffect(() => {
         if (isEditing) {
-            setForm({ ...form, name: userInfo.name, password: userInfo.password })
+            setForm({
+                ...form,
+                name: userInfo?.name || "",
+                password: userInfo?.password || ""
+            });
         }
-    }, [isEditing]) 
+    }, [isEditing]);
 
-    // fetch user info
+    // Fetch user info
     async function fetchUserInfo() {
-        const { data, error } = await supabase.from("profiles").select().eq("email", session.user.email).single()
+        try {
+            const { data, error } = await supabase
+                .from("profiles")
+                .select()
+                .eq("email", session.user.email)
+                .single();
 
-        if (error) {
-            toast.error(error.message)
+            if (error) throw error;
+
+            setUserInfo(data);
+
+        } catch (err) {
+            toast.error(err.message || "Failed to fetch user info");
+            console.error(err);
         }
-
-        setUserInfo(data)
     }
+
     useEffect(() => {
         if (!session?.user?.email) return;
-        fetchUserInfo()
-    }, [session])
-
+        fetchUserInfo();
+    }, [session]);
 
     function handleChange(e) {
-        setForm({ ...form, [e.target.name]: e.target.value })
+        setForm({ ...form, [e.target.name]: e.target.value });
     }
 
     // Save Updated User Info
     async function handleSave() {
         if (!form?.name) {
-            toast.error("Please fill your name!")
-            return
-        }
-        setLoading(true)
-        // Update profile table
-        const { error: profileError } = await supabase
-            .from("profiles")
-            .update({
-                name: form.name,
-            })
-            .eq("email", session.user.email);
-
-        if (profileError) {
-            toast.error(profileError.message);
-            setLoading(false)
+            toast.error("Please fill your name!");
             return;
         }
 
-        // Update password if changed
-        if (form.password) {
-            const { error: passwordError } = await supabase.auth.updateUser({
-                password: form.password
-            });
-            if (passwordError) {
-                toast.error(passwordError.message);
-                setLoading(false)
-                return;
-            }
-        }
+        try {
+            setLoading(true);
 
-        toast.success("Profile updated successfully!");
-        setIsEditing(false);
-        setLoading(false)
+            // Update profile table
+            const { error: profileError } = await supabase
+                .from("profiles")
+                .update({
+                    name: form.name,
+                })
+                .eq("email", session.user.email);
+
+            if (profileError) throw profileError;
+
+            // Update password if changed
+            if (form.password) {
+                const { error: passwordError } = await supabase.auth.updateUser({
+                    password: form.password
+                });
+
+                if (passwordError) throw passwordError;
+            }
+
+            toast.success("Profile updated successfully!");
+            setIsEditing(false);
+
+        } catch (err) {
+            toast.error(err.message || "Update failed");
+            console.error(err);
+
+        } finally {
+            setLoading(false);
+        }
     }
 
     // REAL TIME

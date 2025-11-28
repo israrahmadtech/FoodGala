@@ -24,56 +24,58 @@ export default function Checkout() {
   const handleOrder = async (e) => {
     e.preventDefault();
 
-    const formData = new FormData(e.target);
-    const fullName = formData.get("fullName");
-    const email = formData.get("email");
-    const phone = formData.get("phone");
-    const address = formData.get("address");
+    try {
+      const formData = new FormData(e.target);
+      const fullName = formData.get("fullName");
+      const email = formData.get("email");
+      const phone = formData.get("phone");
+      const address = formData.get("address");
 
-    if (!fullName || !email || !phone || !address) {
-      toast.error("Please fill all fields!");
-      return;
+      if (!fullName || !email || !phone || !address) {
+        toast.error("Please fill all fields!");
+        return;
+      }
+
+      // Discount calculation
+      let discountValue = 0;
+      if (appliedCoupon) {
+        const discountNumber = parseInt(appliedCoupon.discount);
+        discountValue = (totalPrice * discountNumber) / 100;
+      }
+
+      const finalTotal = totalPrice + delivery - discountValue;
+
+      // Prepare order for Supabase
+      const newOrder = {
+        customer_name: fullName,
+        customer_email: email,
+        customer_phone: phone,
+        customer_address: address,
+        items: JSON.stringify(items),
+        payment_method: paymentMethod,
+        applied_coupon: appliedCoupon ? JSON.stringify(appliedCoupon) : null,
+        delivery_charge: delivery,
+        discount: discountValue,
+        total: finalTotal
+      };
+
+      // Insert into Supabase
+      const { data, error } = await supabase
+        .from("orders")
+        .insert([newOrder]);
+
+      if (error) throw error;
+
+      toast.success("Order placed successfully!");
+
+      // Redirect based on payment method
+      if (paymentMethod === "bank") navigate('/bank-details');
+      else navigate('/order-success');
+
+    } catch (err) {
+      toast.error(err?.message || "Order placement failed");
+      console.error(err);
     }
-
-    // Discount calculation
-    let discountValue = 0;
-    if (appliedCoupon) {
-      const discountNumber = parseInt(appliedCoupon.discount);
-      discountValue = (totalPrice * discountNumber) / 100;
-    }
-
-    const finalTotal = totalPrice + delivery - discountValue;
-
-    // Prepare order for Supabase
-    const newOrder = {
-      customer_name: fullName,
-      customer_email: email,
-      customer_phone: phone,
-      customer_address: address,
-      items: JSON.stringify(items), // store items as JSON string
-      payment_method: paymentMethod,
-      applied_coupon: appliedCoupon ? JSON.stringify(appliedCoupon) : null,
-      delivery_charge: delivery,
-      discount: discountValue,
-      total: finalTotal
-    };
-
-    // Insert into Supabase
-    const { data, error } = await supabase
-      .from("orders")
-      .insert([newOrder]);
-
-    if (error) {
-      toast.error("Order placement failed: " + error.message);
-      console.error(error);
-      return;
-    }
-
-    toast.success("Order placed successfully!");
-
-    // Redirect based on payment method
-    if (paymentMethod === "bank") navigate('/bank-details');
-    else navigate('/order-success');
   };
 
   return (

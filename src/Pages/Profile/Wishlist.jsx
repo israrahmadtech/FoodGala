@@ -13,20 +13,26 @@ function Wishlist() {
 
     // Fetch wishlist from Supabase
     const fetchWishlist = async () => {
-        setFetching(true);
-        const { data, error } = await supabase
-            .from("wishlist")
-            .select("*")
-            .eq("email", userEmail)
-            .order("created_at", { ascending: false });
+        try {
+            if (!userEmail) throw new Error("User email not available");
 
-        if (error) {
-            console.error(error);
-            toast.error("Failed to fetch wishlist");
-        } else {
-            setWishlistItems(data);
+            setFetching(true);
+
+            const { data, error } = await supabase
+                .from("wishlist")
+                .select("*")
+                .eq("email", userEmail)
+                .order("created_at", { ascending: false });
+
+            if (error) throw error;
+
+            setWishlistItems(data || []);
+        } catch (err) {
+            toast.error(err.message || "Failed to fetch wishlist");
+            console.error(err);
+        } finally {
+            setFetching(false);
         }
-        setFetching(false);
     };
 
     useEffect(() => {
@@ -34,13 +40,6 @@ function Wishlist() {
         fetchWishlist();
     }, [userEmail]);
 
-    if (loading || fetching) {
-        return (
-            <div className="text-center py-20 text-gray-500">
-                Loading your wishlist...
-            </div>
-        );
-    }
 
     // REAL TIME
     useEffect(() => {
@@ -56,8 +55,16 @@ function Wishlist() {
         return () => supabase.removeChannel(channel)
     }, [])
 
+    if (loading || fetching) {
+        return (
+            <div className="text-center py-20 text-gray-500">
+                Loading your wishlist...
+            </div>
+        );
+    }
+
     return (
-        <div className="flex flex-col gap-4">
+        <div id="wishlist" className="flex flex-col gap-4">
             <h1 className="text-2xl font-semibold text-brown">Your Wishlist</h1>
 
             {wishlistItems.length === 0 ? (
@@ -65,7 +72,7 @@ function Wishlist() {
                     Your wishlist items will appear here.
                 </div>
             ) : (
-                <div className="flex flex-wrap justify-center gap-x-10 gap-y-30 mb-15 mt-25">
+                <div className="menu-cards-container flex flex-wrap justify-center gap-x-10 gap-y-30 mb-15 mt-25">
                     {wishlistItems.map((dish) => (
                         <MenuCard key={dish.id} dish={dish} />
                     ))}

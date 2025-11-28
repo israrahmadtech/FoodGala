@@ -1,38 +1,49 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../supabase-client";
+import spinner from '../../assets/spinner.gif'
 
 function Blogs() {
   const [blogs, setBlogs] = useState([]);
+  const [loading, setLoading] = useState(false);
 
   // Fetch blogs from Supabase
   const fetchBlogs = async () => {
-    const { data, error } = await supabase
-      .from("blogs")
-      .select("*")
-      .order("created_at", { ascending: false });
+    try {
+      const { data, error } = await supabase
+        .from("blogs")
+        .select("*")
+        .order("created_at", { ascending: false });
 
-    if (!error) {
+      if (error) throw error;
+
       setBlogs(data);
+    } catch (err) {
+      toast.error(err?.message || "Failed to fetch blogs");
     }
   };
 
   useEffect(() => {
-    fetchBlogs();
+    const loadData = async () => {
+      setLoading(true);
+      await fetchBlogs();
+      setLoading(false);
+    };
+    loadData();
   }, []);
 
   // REAL TIME
-    useEffect(() => {
-        const channel = supabase
-            .channel("wishlist-listener")
-            .on("postgres_changes", { event: "*", schema: "public", table: "blogs" },
-                (payload) => {
-                    fetchBlogs()
-                }
-            )
-            .subscribe()
+  useEffect(() => {
+    const channel = supabase
+      .channel("blogs-listener")
+      .on("postgres_changes", { event: "*", schema: "public", table: "blogs" },
+        (payload) => {
+          fetchBlogs()
+        }
+      )
+      .subscribe()
 
-        return () => supabase.removeChannel(channel)
-    }, [])
+    return () => supabase.removeChannel(channel)
+  }, [])
 
   return (
     <section className="w-full min-h-screen py-20 px-6 md:px-16 lg:px-24 flex flex-col items-center">
@@ -46,6 +57,11 @@ function Blogs() {
         </p>
       </div>
 
+      {loading &&
+        <div>
+          <img className='w-15 h-15 mx-auto my-10' src={spinner} alt="loading spinner" />
+        </div>
+      }
       {/* Blogs Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 w-full max-w-6xl">
         {blogs.map((blog) => (

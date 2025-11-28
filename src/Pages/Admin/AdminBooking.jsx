@@ -3,31 +3,29 @@ import { Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import Pagination from "../../Components/Pagination/Pagination";
 import { supabase } from "../../supabase-client";
+import spinner from "../../assets/spinner.gif"
 
 function AdminBooking() {
   const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
 
   const itemsPerPage = 4;
 
   // Fetch Bookings (Admin Only)
   const fetchBookings = async () => {
-    setLoading(true);
+    try {
 
-    const { data, error } = await supabase
-      .from("bookings")
-      .select("*")
-      .order("id", { ascending: false });
+      const { data, error } = await supabase
+        .from("bookings")
+        .select("*")
+        .order("id", { ascending: false });
 
-    if (error) {
-      toast.error("Failed to load bookings");
-      console.error(error);
-    } else {
+      if (error) throw new Error("Failed to load bookings");
+
       setBookings(data);
+    } catch (err) {
+      toast.error(err.message || "Something went wrong while loading bookings");
     }
-
-    setLoading(false);
   };
 
   useEffect(() => {
@@ -36,19 +34,35 @@ function AdminBooking() {
 
   // Delete Booking
   const handleDelete = async (id) => {
-    const { error } = await supabase
-      .from("bookings")
-      .delete()
-      .eq("id", id);
+    try {
+      const { error } = await supabase
+        .from("bookings")
+        .delete()
+        .eq("id", id);
 
-    if (error) {
-      toast.error("Failed to delete booking");
-      console.error(error);
-      return;
+      if (error) throw new Error("Unable to delete booking");
+
+      toast.success("Booking deleted!");
+    } catch (err) {
+      toast.error(err.message || "Failed to delete booking");
+    } finally{
     }
-
-    toast.success("Booking deleted!");
   };
+
+  // REAL TIME
+  useEffect(() => {
+    const channel = supabase
+      .channel("bookings-listener")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "bookings" },
+        () => fetchBookings()
+      )
+      .subscribe();
+
+    return () => supabase.removeChannel(channel);
+  }, []);
+
 
   // Pagination Logic
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -61,20 +75,6 @@ function AdminBooking() {
     }
   };
 
-  // REAL TIME
-  useEffect(() => {
-    const channel = supabase
-      .channel("orders-listener")
-      .on("postgres_changes", { event: "*", schema: "public", table: "bookings" },
-        (payload) => {
-          fetchBookings()
-        }
-      )
-      .subscribe()
-
-    return () => supabase.removeChannel(channel)
-  }, [])
-
   return (
     <section
       id="admin-bookings"
@@ -82,9 +82,7 @@ function AdminBooking() {
     >
       <h2 className="text-xl font-semibold mb-4 text-gray-800">Recent Bookings</h2>
 
-      {loading ? (
-        <p className="text-gray-700 text-center">Loading bookings...</p>
-      ) : bookings.length === 0 ? (
+      { bookings.length === 0 ? (
         <p className="text-gray-700 text-center">No bookings available.</p>
       ) : (
         <>

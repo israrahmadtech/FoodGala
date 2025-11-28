@@ -31,7 +31,7 @@ function Hero() {
     // REAL TIME
     useEffect(() => {
         const channel = supabase
-            .channel("orders-listener")
+            .channel("dishes-listener")
             .on("postgres_changes", { event: "*", schema: "public", table: "dishes" },
                 (payload) => {
                     fetchDishes()
