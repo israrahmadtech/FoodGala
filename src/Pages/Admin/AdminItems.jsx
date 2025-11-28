@@ -2,93 +2,128 @@ import { useEffect, useState } from "react";
 import { Edit3, Trash2, Plus } from "lucide-react";
 import Pagination from "../../Components/Pagination/Pagination";
 import { supabase } from "../../supabase-client";
+import toast from "react-hot-toast";
 
 export default function AdminItems() {
   const [items, setItems] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editId, setEditId] = useState(null);
 
-  // Controlled Form State
   const [form, setForm] = useState({
     name: "",
     price: "",
     rating: "",
     image: "",
+    imageFile: null,
   });
 
-  // Reusable input handler
+  // Handle input
   function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value, files } = e.target;
+    if (files) {
+      setForm({ ...form, imageFile: files[0] });
+    } else {
+      setForm({ ...form, [name]: value });
+    }
   }
 
-  // Fetch dishes from Supabase
+  // Fetch dishes
   const fetchItems = async () => {
-    const { data, error } = await supabase.from("dishes").select("*").order("created_at", { ascending: false });
+    try {
+      const { data, error } = await supabase
+        .from("dishes")
+        .select("*")
+        .order("created_at", { ascending: false });
 
-    if (!error) setItems(data);
+      if (error) throw new Error("Failed to load dishes");
+
+      setItems(data);
+    } catch (err) {
+      toast.error(err.message || "Something went wrong while fetching dishes");
+    }
   };
 
   useEffect(() => {
     fetchItems();
   }, []);
 
-  // Upload image to bucket
+  // Upload image
   const uploadImage = async (file) => {
-    const fileName = `${Date.now()}-${file.name}`;
+    try {
+      const fileName = `${Date.now()}-${file.name}`;
 
-    const { error } = await supabase.storage
-      .from("dish-images")
-      .upload(fileName, file);
+      const { error: uploadErr } = await supabase.storage
+        .from("dish-images")
+        .upload(fileName, file);
 
-    if (error) {
-      alert("Image upload failed");
+      if (uploadErr) throw new Error("Image upload failed");
+
+      const { data: urlData } = supabase.storage
+        .from("dish-images")
+        .getPublicUrl(fileName);
+
+      return urlData.publicUrl;
+
+    } catch (err) {
+      toast.error(err.message || "Image upload error");
       return null;
     }
-
-    const { data } = supabase.storage.from("dish-images").getPublicUrl(fileName);
-    return data.publicUrl;
   };
 
-  // Add or Edit Item
+  // Add or Edit Dish
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    let imageURL = form.image;
+    try {
+      let imageURL = form.image;
 
-    // If image file selected
-    if (form.imageFile) {
-      imageURL = await uploadImage(form.imageFile);
-      if (!imageURL) return;
+      // Upload new image if selected
+      if (form.imageFile) {
+        imageURL = await uploadImage(form.imageFile);
+        if (!imageURL) return;
+      }
+
+      const dish = {
+        name: form.name,
+        price: Number(form.price),
+        rating: Number(form.rating),
+        image: imageURL,
+      };
+
+      if (editId) {
+        const { error } = await supabase
+          .from("dishes")
+          .update(dish)
+          .eq("id", editId);
+
+        if (error) throw new Error("Failed to update dish");
+
+        toast.success("Dish updated successfully");
+      } else {
+        const { error } = await supabase.from("dishes").insert(dish);
+
+        if (error) throw new Error("Failed to add dish");
+
+        toast.success("Dish added successfully");
+      }
+
+      setShowModal(false);
+      setEditId(null);
+      setForm({ name: "", price: "", rating: "", image: "", imageFile: null });
+
+    } catch (err) {
+      toast.error(err.message || "Something went wrong");
     }
-
-    const dish = {
-      name: form.name,
-      price: Number(form.price),
-      rating: Number(form.rating),
-      image: imageURL,
-    };
-
-    if (editId) {
-      // Update existing dish
-      await supabase.from("dishes").update(dish).eq("id", editId);
-    } else {
-      // Insert new dish
-      await supabase.from("dishes").insert(dish);
-    }
-
-    setShowModal(false);
-    setForm({ name: "", price: "", rating: "", image: "" });
-    setEditId(null);
   };
 
-  // Open modal for Add
+  // Open add modal
   const handleAdd = () => {
     setEditId(null);
-    setForm({ name: "", price: "", rating: "", image: "" });
+    setForm({ name: "", price: "", rating: "", image: "", imageFile: null });
     setShowModal(true);
   };
 
-  // Open modal for Edit
+  // Edit modal
   const handleEdit = (item) => {
     setEditId(item.id);
     setForm({
@@ -96,28 +131,40 @@ export default function AdminItems() {
       price: item.price,
       rating: item.rating,
       image: item.image,
+      imageFile: null,
     });
     setShowModal(true);
   };
 
-  // Delete item
+  // Delete dish
   const handleRemove = async (id) => {
-    await supabase.from("dishes").delete().eq("id", id);
+    try {
+      const { error } = await supabase
+        .from("dishes")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw new Error("Failed to delete dish");
+
+      toast.success("Dish removed");
+    } catch (err) {
+      toast.error(err.message || "Delete operation failed");
+    }
   };
 
-  // REAL TIME
+  // REAL-TIME listener
   useEffect(() => {
     const channel = supabase
-      .channel("orders-listener")
-      .on("postgres_changes", { event: "*", schema: "public", table: "dishes" },
-        (payload) => {
-          fetchItems()
-        }
+      .channel("dishes-listener")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "dishes" },
+        () => fetchItems()
       )
-      .subscribe()
+      .subscribe();
 
-    return () => supabase.removeChannel(channel)
-  }, [])
+    return () => supabase.removeChannel(channel);
+  }, []);
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -142,7 +189,7 @@ export default function AdminItems() {
       </div>
 
       {/* Items Grid */}
-      {currentItems.length === 0 ? (
+      { currentItems.length === 0 ? (
         <p className="text-brown text-center">No items available.</p>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">

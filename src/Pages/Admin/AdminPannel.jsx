@@ -19,11 +19,19 @@ export default function AdminPannel() {
 
 
   async function fetchCurrentUser() {
-    const { data: user, error } = await supabase.from('profiles').select("*").eq("email", session.user.email).single()
-    if (error) {
-      toast.error(error.message)
+    try {
+      const { data: user, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("email", session.user.email)
+        .single();
+
+      if (error) throw error;
+
+      setCurrentUser(user);
+    } catch (err) {
+      toast.error(err.message || "Something went wrong");
     }
-    setCurrentUser(user)
   }
 
   useEffect(() => {
@@ -31,9 +39,9 @@ export default function AdminPannel() {
       navigate('/');
     }
   }, [session, currentUser, navigate])
-  
+
   if (loading) return <div className="w-full"><img className="w-15 h-15 mx-auto" src={spinner} alt="" /></div>
-  if(!session) navigate('/')
+  if (!session) navigate('/')
 
   return (
     <section

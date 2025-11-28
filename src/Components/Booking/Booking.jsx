@@ -5,42 +5,47 @@ import { supabase } from '../../supabase-client';
 import { useState } from 'react';
 
 function Booking() {
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(false);
+
     const handleBooking = async (e) => {
         e.preventDefault();
+
         const form = e.target;
-        
         const { name, phone, persons, date, time, message } = form;
-        if(!name.value || !phone.value || !persons.value || !date.value || !time.value ){
-            toast.error("Fill name, phone, persons, date and time!")
-            return
-        }
-        
-        setLoading(true)
-        const newBooking = {
-            name: name.value,
-            phone: phone.value,
-            persons: persons.value,
-            date: date.value,
-            time: time.value,
-            message: message.value || null
-        };
 
-        // Insert into Supabase
-        const { data, error } = await supabase
-            .from("bookings")
-            .insert(newBooking);
-
-        if (error) {
-            console.error(error);
-            toast.error("Booking failed: " + error.message);
+        if (!name.value || !phone.value || !persons.value || !date.value || !time.value) {
+            toast.error("Fill name, phone, persons, date and time!");
             return;
         }
 
-        // Success
-        toast.success("Booked successfully!");
-        setLoading(false)
-        form.reset();
+        try {
+            setLoading(true);
+
+            const newBooking = {
+                name: name.value,
+                phone: phone.value,
+                persons: persons.value,
+                date: date.value,
+                time: time.value,
+                message: message.value || null
+            };
+
+            const { data, error } = await supabase
+                .from("bookings")
+                .insert(newBooking);
+
+            if (error) throw error;
+
+            toast.success("Booked successfully!");
+            form.reset();
+
+        } catch (err) {
+            toast.error(err?.message || "Booking failed");
+            console.error(err);
+
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (

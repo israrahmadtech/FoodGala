@@ -5,13 +5,12 @@ import { supabase } from "../../supabase-client";
 import { useState } from "react";
 
 function Contact() {
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(false);
 
   async function handleContact(e) {
     e.preventDefault();
 
     const form = e.target;
-
     const name = form.name.value.trim();
     const email = form.email.value.trim();
     const subject = form.subject.value.trim();
@@ -21,25 +20,25 @@ function Contact() {
       toast.error("All fields are required!");
       return;
     }
-    setLoading(true)
 
-    const { error } = await supabase
-      .from("contacts")
-      .insert([{ name, email, subject, message }]);
+    try {
+      setLoading(true);
 
-    if (error) {
-      console.error(error);
-      toast.error("Failed to send message");
-      return;
+      const { error } = await supabase
+        .from("contacts")
+        .insert([{ name, email, subject, message }]);
+
+      if (error) throw error;
+
+      toast.success("Your message has been submitted!", { duration: 3000 });
+      form.reset();
+    } catch (err) {
+      toast.error(err?.message || "Failed to send message");
+    } finally {
+      setLoading(false);
     }
-
-    toast.success("Your message has been submitted!", {
-      duration: 3000,
-    });
-
-    setLoading(false)
-    form.reset();
   }
+
 
   return (
     <section className="w-full min-h-screen py-20 px-6 md:px-16 lg:px-24 flex flex-col items-center">

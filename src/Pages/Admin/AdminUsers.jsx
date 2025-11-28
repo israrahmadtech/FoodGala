@@ -8,89 +8,117 @@ const projectUrl = import.meta.env.VITE_SUPABASE_PROJECT_URL
 const apiKey = import.meta.env.VITE_SUPABASE_API_KEY
 
 function AdminUsers() {
-  const [users, setUsers] = useState([])
-  const [showModal, setShowModal] = useState(false)
-  const [editForm, setEditForm] = useState({ name: "", role: "", email: "" })
+  const [users, setUsers] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+  const [editForm, setEditForm] = useState({ name: "", role: "", email: "" });
 
+  // Fetch profiles (safe)
   async function fetchProfiles() {
-    const { data, error } = await supabase.from("profiles").select("*")
-    if (error) {
-      toast.error(error.message)
+    try {
+      const { data, error } = await supabase.from("profiles").select("*");
+      if (error) throw new Error("Failed to load profiles");
+      setUsers(data || []);
+    } catch (err) {
+      toast.error(err.message || "Unable to fetch profiles");
     }
-    setUsers(data)
   }
 
   useEffect(() => {
-    fetchProfiles()
-  }, [])
+    fetchProfiles();
+  }, []);
 
+  // Open edit modal
   async function handleEdit(user) {
-    setShowModal(true)
-    setEditForm({ name: user?.name, role: user?.role, email: user?.email })
+    setShowModal(true);
+    setEditForm({ name: user?.name || "", role: user?.role || "", email: user?.email || "" });
   }
 
   function handleChange(e) {
-    setEditForm({ ...editForm, [e.target.name]: e.target.value })
+    setEditForm({ ...editForm, [e.target.name]: e.target.value });
   }
 
+  // Submit updates (safe)
   async function handleSubmit(e) {
-    e.preventDefault()
-    // update name
-    if (editForm.name) {
-      const { error } = await supabase.from("profiles").update({ name: editForm.name }).eq("email", editForm.email)
-      if (error) {
-        toast.error(error.message)
-        return
-      }
-    }
+    e.preventDefault();
 
-    // update role
-    if (editForm.role) {
-      const { error } = await supabase.from("profiles").update({ role: editForm.role }).eq("email", editForm.email)
-      if (error) {
-        toast.error(error.message)
-        return
-      }
-    }
+    try {
+      // validate minimal
+      if (!editForm.email) throw new Error("Missing user email");
 
-    toast.success("Updated Successfully!")
-    setShowModal(false)
+      // update name if provided
+      if (editForm.name) {
+        const { error } = await supabase
+          .from("profiles")
+          .update({ name: editForm.name })
+          .eq("email", editForm.email);
+
+        if (error) throw new Error("Failed to update name");
+      }
+
+      // update role if provided
+      if (editForm.role) {
+        const { error } = await supabase
+          .from("profiles")
+          .update({ role: editForm.role })
+          .eq("email", editForm.email);
+
+        if (error) throw new Error("Failed to update role");
+      }
+
+      toast.success("Updated Successfully!");
+      setShowModal(false);
+      setEditForm({ name: "", role: "", email: "" });
+
+      // refresh list
+      await fetchProfiles();
+    } catch (err) {
+      toast.error(err.message || "Update failed");
+    }
   }
 
+  // Remove user by email (safe)
   async function handleRemoveByEmail(email) {
-    if (!confirm("Are you sure?")) return;
+    try {
+      if (!email) throw new Error("No email provided");
+      const proceed = confirm("Are you sure?");
+      if (!proceed) return;
 
-    const res = await fetch(`${projectUrl}/functions/v1/delete-user`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": apiKey,
-        "Authorization": `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({ email })
-    });
+      const res = await fetch(`${projectUrl}/functions/v1/delete-user`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": apiKey,
+          "Authorization": `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({ email }),
+      });
 
-    if (!res.ok) {
-      toast.error("Failed to delete user");
-      return;
+      if (!res.ok) {
+        // try to get message from body, but never console.log sensitive info
+        const text = await res.text().catch(() => "");
+        const msg = text ? `Failed to delete user: ${text}` : "Failed to delete user";
+        throw new Error(msg);
+      }
+
+      toast.success("User deleted!");
+      await fetchProfiles();
+    } catch (err) {
+      toast.error(err.message || "Delete failed");
     }
-
-    toast.success("User deleted!");
   }
 
   // REAL TIME
   useEffect(() => {
     const channel = supabase
-      .channel("orders-listener")
-      .on("postgres_changes", { event: "*", schema: "public", table: "profiles" },
-        (payload) => {
-          fetchProfiles()
-        }
-      )
-      .subscribe()
+      .channel("profiles-listener")
+      .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => {
+        fetchProfiles();
+      })
+      .subscribe();
 
-    return () => supabase.removeChannel(channel)
-  }, [])
+    return () => supabase.removeChannel(channel);
+  }, []);
+
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);

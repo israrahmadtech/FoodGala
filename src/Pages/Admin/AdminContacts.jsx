@@ -6,47 +6,44 @@ import toast from "react-hot-toast";
 
 function AdminContacts() {
   const [contacts, setContacts] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
 
   const itemsPerPage = 3;
 
   // Fetch contacts from Supabase
   async function fetchContacts() {
-    setLoading(true);
+    try {
 
-    const { data, error } = await supabase
-      .from("contacts")
-      .select("*")
-      .order("id", { ascending: false });
+      const { data, error } = await supabase
+        .from("contacts")
+        .select("*")
+        .order("id", { ascending: false });
 
-    if (error) {
-      console.error(error);
-      toast.error("Failed to load contacts");
-      setLoading(false);
-      return;
+      if (error) throw new Error("Failed to load contacts");
+
+      setContacts(data);
+    } catch (err) {
+      toast.error(err.message || "Something went wrong while loading contacts");
     }
-
-    setContacts(data);
-    setLoading(false);
   }
 
   // Delete one contact
   async function handleDelete(id) {
-    if (!confirm("Are you sure you want to delete this message?")) return;
+    try {
+      const proceed = confirm("Are you sure you want to delete this message?");
+      if (!proceed) return;
 
-    const { error } = await supabase
-      .from("contacts")
-      .delete()
-      .eq("id", id);
+      const { error } = await supabase
+        .from("contacts")
+        .delete()
+        .eq("id", id);
 
-    if (error) {
-      console.error(error);
-      toast.error("Failed to delete");
-      return;
+      if (error) throw new Error("Failed to delete contact");
+
+      toast.success("Contact deleted!");
+    } catch (err) {
+      toast.error(err.message || "Delete operation failed");
     }
-
-    toast.success("Contact deleted!");
   }
 
   useEffect(() => {
@@ -56,16 +53,17 @@ function AdminContacts() {
   // REAL TIME
   useEffect(() => {
     const channel = supabase
-      .channel("orders-listener")
-      .on("postgres_changes", { event: "*", schema: "public", table: "contacts" },
-        (payload) => {
-          fetchContacts()
-        }
+      .channel("contacts-listener")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "contacts" },
+        () => fetchContacts()
       )
-      .subscribe()
+      .subscribe();
 
-    return () => supabase.removeChannel(channel)
-  }, [])
+    return () => supabase.removeChannel(channel);
+  }, []);
+
 
   // Pagination logic
   const totalPages = Math.ceil(contacts.length / itemsPerPage);
@@ -79,18 +77,13 @@ function AdminContacts() {
     >
       <h2 className="text-xl font-semibold text-brown mb-6">Contacts</h2>
 
-      {/* Loading State */}
-      {loading && (
-        <p className="text-center text-brown">Loading messages...</p>
-      )}
-
       {/* No Messages */}
-      {!loading && currentContacts.length === 0 && (
+      {currentContacts.length === 0 && (
         <p className="text-center text-brown">No contact messages yet.</p>
       )}
 
       {/* Messages List */}
-      {!loading && currentContacts.length > 0 && (
+      {currentContacts.length > 0 && (
         <>
           <div className="grid gap-6">
             {currentContacts.map((contact) => (

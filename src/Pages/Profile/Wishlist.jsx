@@ -34,14 +34,6 @@ function Wishlist() {
         fetchWishlist();
     }, [userEmail]);
 
-    if (loading || fetching) {
-        return (
-            <div className="text-center py-20 text-gray-500">
-                Loading your wishlist...
-            </div>
-        );
-    }
-
     // REAL TIME
     useEffect(() => {
         const channel = supabase
@@ -56,8 +48,16 @@ function Wishlist() {
         return () => supabase.removeChannel(channel)
     }, [])
 
+    if (loading || fetching) {
+        return (
+            <div className="text-center py-20 text-gray-500">
+                Loading your wishlist...
+            </div>
+        );
+    }
+
     return (
-        <div className="flex flex-col gap-4">
+        <div id="wishlist" className="flex flex-col gap-4">
             <h1 className="text-2xl font-semibold text-brown">Your Wishlist</h1>
 
             {wishlistItems.length === 0 ? (
@@ -65,7 +65,7 @@ function Wishlist() {
                     Your wishlist items will appear here.
                 </div>
             ) : (
-                <div className="flex flex-wrap justify-center gap-x-10 gap-y-30 mb-15 mt-25">
+                <div className="menu-cards-container flex flex-wrap justify-center gap-x-10 gap-y-30 mb-15 mt-25">
                     {wishlistItems.map((dish) => (
                         <MenuCard key={dish.id} dish={dish} />
                     ))}

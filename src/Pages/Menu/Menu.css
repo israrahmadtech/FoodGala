@@ -5,7 +5,7 @@
     font-size: clamp(0.9rem, calc(3vw), 1.2rem);
 }
 
-#menu .small-add-to-cart{
+.small-add-to-cart{
     display: none;
 }
 
@@ -19,7 +19,7 @@
     .add-to-cart{
         display: none;
     }
-    #menu .small-add-to-cart{
+    .small-add-to-cart{
     display: inline-block;
     }
 }
@@ -35,16 +35,16 @@
     #menu{
         max-width: 98% !important;
     }
-    #menu .menu-card .content h3,
-    #menu .menu-card .content p{
+    .menu-cards-container .menu-card .content h3,
+    .menu-cards-container .menu-card .content p{
         font-size: 3.5vw;
     }
 }
 @media (max-width: 500px){
-    #menu .menu-cards-container{
+    .menu-cards-container{
         row-gap: 15vw;
     }
-    #menu .menu-card{
+    .menu-cards-container .menu-card{
         padding: 4vw;
     }
 }

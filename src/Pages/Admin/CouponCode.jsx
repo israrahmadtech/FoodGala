@@ -10,36 +10,46 @@ function CouponCode() {
     const [editData, setEditData] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    // Load coupons from Supabase
+    // Load coupons from Supabase (safe)
     const fetchCoupons = async () => {
-        setLoading(true);
-        const { data, error } = await supabase
-            .from("coupons")
-            .select("*")
-            .order("code", { ascending: false });
+        try {
+            setLoading(true);
 
-        if (error) {
-            toast.error("Failed to fetch coupons");
-            console.error(error);
-        } else {
-            setCoupons(data);
+            const { data, error } = await supabase
+                .from("coupons")
+                .select("*")
+                .order("code", { ascending: false });
+
+            if (error) throw new Error("Failed to fetch coupons");
+
+            setCoupons(data || []);
+        } catch (err) {
+            toast.error(err.message || "Unable to load coupons");
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     };
 
     useEffect(() => {
         fetchCoupons();
     }, []);
 
-    // Delete coupon
+    // Delete coupon (safe)
     const handleRemove = async (code) => {
-        const { error } = await supabase.from("coupons").delete().eq("code", code);
-        if (error) {
-            toast.error("Failed to delete coupon");
-            console.error(error);
-        } else {
+        try {
+            if (!code) throw new Error("Invalid coupon code");
+            const proceed = confirm("Are you sure you want to delete this coupon?");
+            if (!proceed) return;
+
+            const { error } = await supabase.from("coupons").delete().eq("code", code);
+
+            if (error) throw new Error("Failed to delete coupon");
+
+            // Update local state immediately for snappy UI
+            setCoupons((prev) => prev.filter((c) => c.code !== code));
             toast.success("Coupon deleted!");
-            setCoupons(coupons.filter((c) => c.code !== code));
+        } catch (err) {
+            toast.error(err.message || "Delete failed");
         }
     };
 
@@ -55,62 +65,78 @@ function CouponCode() {
         setShowModal(true);
     };
 
-    // Add or edit coupon
+    // Add or edit coupon (safe)
     const handleSubmit = async (e) => {
         e.preventDefault();
         const form = e.target;
 
-        const newData = {
-            code: form.code.value.trim(),
-            discount: parseInt(form.discount.value),
-            description: form.description.value.trim(),
-        };
+        // Gather and validate
+        const code = form.code.value.trim();
+        const discountRaw = form.discount.value.trim();
+        const description = form.description.value.trim();
 
-        if (!newData.code || isNaN(newData.discount)) {
-            toast.error("Please provide valid code and discount");
+        const discount = parseInt(discountRaw, 10);
+
+        if (!code || Number.isNaN(discount)) {
+            toast.error("Please provide a valid code and discount");
             return;
         }
 
-        if (editData) {
-            // Update existing coupon
-            const { error } = await supabase
-                .from("coupons")
-                .update(newData)
-                .eq("code", editData.code);
+        const newData = { code, discount, description };
 
-            if (error) {
-                toast.error("Failed to update coupon");
-                console.error(error);
-            } else {
+        try {
+            setLoading(true);
+
+            if (editData) {
+                // Update existing coupon
+                const { error } = await supabase.from("coupons").update(newData).eq("code", editData.code);
+
+                if (error) throw new Error("Failed to update coupon");
+
                 toast.success("Coupon updated!");
-            }
-        } else {
-            // Add new coupon
-            const { error } = await supabase.from("coupons").insert(newData);
-            if (error) {
-                toast.error("Failed to add coupon");
-                console.error(error);
-            } else {
-                toast.success("Coupon added!");
-            }
-        }
 
-        setShowModal(false);
+                // update local state (map)
+                setCoupons((prev) =>
+                    prev.map((c) => (c.code === editData.code ? { ...c, ...newData } : c))
+                );
+            } else {
+                // Add new coupon
+                const { error } = await supabase.from("coupons").insert(newData);
+
+                if (error) throw new Error("Failed to add coupon");
+
+                toast.success("Coupon added!");
+
+                // prepend to local state for visibility
+                setCoupons((prev) => [newData, ...prev]);
+            }
+
+            setShowModal(false);
+            setEditData(null);
+            form.reset();
+        } catch (err) {
+            toast.error(err.message || "Operation failed");
+        } finally {
+            setLoading(false);
+        }
     };
 
     // REAL TIME
     useEffect(() => {
         const channel = supabase
-            .channel("orders-listener")
-            .on("postgres_changes", { event: "*", schema: "public", table: "coupons" },
-                (payload) => {
-                    fetchCoupons()
+            .channel("coupons-listener")
+            .on(
+                "postgres_changes",
+                { event: "*", schema: "public", table: "coupons" },
+                () => {
+                    fetchCoupons();
                 }
             )
-            .subscribe()
+            .subscribe();
 
-        return () => supabase.removeChannel(channel)
-    }, [])
+        return () => supabase.removeChannel(channel);
+    }, []);
+
 
     // Pagination
     const [currentPage, setCurrentPage] = useState(1);

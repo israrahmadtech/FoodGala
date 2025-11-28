@@ -17,42 +17,41 @@ function NewsLetter() {
             return;
         }
 
-        setLoading(true);
+        try {
+            setLoading(true);
 
-        // --- Check if email already exists
-        const { data: existingEmail, error: checkError } = await supabase
-            .from('news-letters')
-            .select('*')
-            .eq('email', email)
-            .maybeSingle();
+            // --- Check if email already exists
+            const { data: existingEmail, error: checkError } = await supabase
+                .from('news-letters')
+                .select('*')
+                .eq('email', email)
+                .maybeSingle();
 
-        if (checkError) {
-            toast.error(checkError.message);
-            setLoading(false);
-            return;
-        }
+            if (checkError) throw checkError;
 
-        if (existingEmail) {
-            toast.error("This email is already subscribed!");
-            setLoading(false);
-            return;
-        }
+            if (existingEmail) {
+                toast.error("This email is already subscribed!");
+                return;
+            }
 
-        // --- Insert subscriber into Supabase
-        const { data, error } = await supabase
-            .from('news-letters')
-            .insert({ email });
+            // --- Insert subscriber into Supabase
+            const { data, error } = await supabase
+                .from('news-letters')
+                .insert({ email });
 
-        if (error) {
-            toast.error("Subscription failed: " + error.message);
-        } else {
+            if (error) throw error;
+
             toast.success("Subscribed Successfully!");
             setEmail("");
+
+        } catch (err) {
+            toast.error(err?.message || "Subscription failed");
+            console.error(err);
+
+        } finally {
+            setLoading(false);
         }
-
-        setLoading(false);
     };
-
 
     return (
         <section id='news-letter' className='container overflow-hidden'>

@@ -5,47 +5,63 @@ import { supabase } from "../../supabase-client";
 import toast from "react-hot-toast";
 
 export default function UserImage({ userInfo, fetchProfiles }) {
-    const { session } = useContext(AuthContext)
+    const { session } = useContext(AuthContext);
 
-    const [selectProfileImg, setSelectProfileImg] = useState(null)
+    const [selectProfileImg, setSelectProfileImg] = useState(null);
+    const [uploading, setUploading] = useState(false); // optional, for UI spinners
 
     useEffect(() => {
         if (selectProfileImg) {
-            profileImageUpload()
+            profileImageUpload();
         }
-    }, [selectProfileImg])
+    }, [selectProfileImg]);
 
     async function profileImageUpload() {
-        const imageExtension = selectProfileImg.name.split(".").pop();
-        const imagePath = selectProfileImg.size + "_" + Date.now() + "." + imageExtension
-        const { error: uploadError } = await supabase.storage.from("profile-images").upload(imagePath, selectProfileImg)
+        try {
+            if (!session?.user?.email) throw new Error("User session not found");
+            if (!selectProfileImg) throw new Error("No image selected");
 
-        if (uploadError) {
-            toast.error(uploadError.message);
-            return;
+            setUploading(true);
+
+            const imageExtension = selectProfileImg.name.split(".").pop();
+            const imagePath = `${selectProfileImg.size}_${Date.now()}.${imageExtension}`;
+
+            // Upload
+            const { error: uploadError } = await supabase
+                .storage
+                .from("profile-images")
+                .upload(imagePath, selectProfileImg);
+
+            if (uploadError) throw new Error("Image upload failed");
+
+            // Get public URL
+            const { data: publicImageUrl } = supabase
+                .storage
+                .from("profile-images")
+                .getPublicUrl(imagePath);
+
+            if (!publicImageUrl?.publicUrl) throw new Error("Public URL was not generated");
+
+            // Save publicUrl to profiles table
+            const { error: dbError } = await supabase
+                .from("profiles")
+                .update({ profile_img_url: publicImageUrl.publicUrl })
+                .eq("email", session.user.email);
+
+            if (dbError) throw new Error("Failed to save profile image");
+
+            toast.success("Profile image updated!");
+            // refresh list / profile
+            if (typeof fetchProfiles === "function") await fetchProfiles();
+        } catch (err) {
+            toast.error(err?.message || "Something went wrong while uploading the image");
+        } finally {
+            // cleanup & UI
+            setUploading(false);
+            setSelectProfileImg(null);
         }
-
-        const {data: publicImageUrl} = supabase.storage.from("profile-images").getPublicUrl(imagePath)
-
-        if(!publicImageUrl || !publicImageUrl.publicUrl){
-            toast.error("Public URL is not generated!")
-            return
-        }
-
-        // Save publicUrl to profiles table
-        const {error: dbError} = await supabase
-                                        .from("profiles")
-                                        .update({profile_img_url: publicImageUrl.publicUrl})
-                                        .eq("email", session.user.email)
-
-        if(dbError){
-            toast.error(dbError.message)
-            return
-        }
-
-        toast.success("Profile image updated!")
-        fetchProfiles();
     }
+
 
     return (
         <div className="relative w-25 h-25 rounded-full bg-green flex justify-center items-center">

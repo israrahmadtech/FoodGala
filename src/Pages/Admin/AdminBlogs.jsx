@@ -16,11 +16,17 @@ function AdminBlogs() {
 
   // Fetch blogs from Supabase
   const fetchBlogs = async () => {
-    const { data, error } = await supabase.from("blogs").select("*").order("created_at", { ascending: false });
-    if (error) {
-      toast.error(error.message);
-    } else {
+    try {
+      const { data, error } = await supabase
+        .from("blogs")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw new Error("Failed to fetch blogs");
+
       setBlogs(data);
+    } catch (err) {
+      toast.error(err.message || "Something went wrong while fetching blogs");
     }
   };
 
@@ -45,9 +51,18 @@ function AdminBlogs() {
   };
 
   const handleDelete = async (id) => {
-    const { error } = await supabase.from("blogs").delete().eq("id", id);
-    if (error) return toast.error(error.message);
-    toast.success("Blog deleted successfully");
+    try {
+      const { error } = await supabase
+        .from("blogs")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw new Error("Unable to delete blog");
+
+      toast.success("Blog deleted successfully");
+    } catch (err) {
+      toast.error(err.message);
+    } 
   };
 
   const handleChange = (e) => {
@@ -59,44 +74,72 @@ function AdminBlogs() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    let image_url = editData?.image || null;
+    try {
+      let image_url = editData?.image || null;
 
-    // Upload new image if selected
-    if (form.imageFile) {
-      const fileExt = form.imageFile.name.split(".").pop();
-      const fileName = `${Date.now()}.${fileExt}`;
-      const { data: uploadData, error } = await supabase.storage.from("blog-images").upload(fileName, form.imageFile);
-      if (error) return toast.error("Image upload failed");
-      const { data: getUrlData } = supabase.storage.from("blog-images").getPublicUrl(fileName);
-      image_url = getUrlData.publicUrl;
+      // Upload image
+      if (form.imageFile) {
+        const fileExt = form.imageFile.name.split(".").pop();
+        const fileName = `${Date.now()}.${fileExt}`;
+
+        const { error: uploadErr } = await supabase
+          .storage
+          .from("blog-images")
+          .upload(fileName, form.imageFile);
+
+        if (uploadErr) throw new Error("Image upload failed");
+
+        const { data: urlData } = supabase
+          .storage
+          .from("blog-images")
+          .getPublicUrl(fileName);
+
+        image_url = urlData.publicUrl;
+      }
+
+      const blogPayload = {
+        title: form.title,
+        description: form.desc,
+        author: form.author,
+        image: image_url,
+      };
+
+      // UPDATE
+      if (editData) {
+        const { error } = await supabase
+          .from("blogs")
+          .update(blogPayload)
+          .eq("id", editData.id);
+
+        if (error) throw new Error("Failed to update blog");
+
+        toast.success("Blog updated successfully");
+      }
+
+      // INSERT
+      else {
+        const { error } = await supabase
+          .from("blogs")
+          .insert(blogPayload);
+
+        if (error) throw new Error("Failed to add new blog");
+
+        toast.success("Blog added successfully");
+      }
+
+      setShowModal(false);
+      setEditData(null);
+      setForm({ title: "", desc: "", author: "", imageFile: null });
+
+    } catch (err) {
+      toast.error(err.message || "Something went wrong");
     }
-
-    const blogPayload = {
-      title: form.title,
-      description: form.desc,
-      author: form.author,
-      image: image_url,
-    };
-
-    if (editData) {
-      const { error } = await supabase.from("blogs").update(blogPayload).eq("id", editData.id);
-      if (error) return toast.error(error.message);
-      toast.success("Blog updated successfully");
-    } else {
-      const { error } = await supabase.from("blogs").insert(blogPayload);
-      if (error) return toast.error(error.message);
-      toast.success("Blog added successfully");
-    }
-
-    setShowModal(false);
-    setEditData(null);
-    setForm({ title: "", desc: "", author: "", imageFile: null });
   };
 
   // REAL TIME
   useEffect(() => {
     const channel = supabase
-      .channel("orders-listener")
+      .channel("blogs-listener")
       .on("postgres_changes", { event: "*", schema: "public", table: "blogs" },
         (payload) => {
           fetchBlogs()
@@ -115,7 +158,7 @@ function AdminBlogs() {
       > <Plus size={16} /> Add Blog </button> </div>
 
       {/* Blog Cards */}
-      {blogs.length === 0 ? (
+      { blogs.length === 0 ? (
         <p className="text-center text-brown">No blogs available.</p>
       ) : (
         <>

@@ -6,68 +6,79 @@ import toast from "react-hot-toast";
 
 function AdminNewsletter() {
   const [subscribers, setSubscribers] = useState([]);
-  const [loading, setLoading] = useState(false);
 
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 24;
 
-  const totalPages = Math.max(1, Math.ceil(subscribers.length / itemsPerPage));
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const currentSubscribers = subscribers.slice(startIndex, startIndex + itemsPerPage);
-
   // Fetch subscribers from Supabase
   const fetchSubscribers = async () => {
-    setLoading(true);
-    const { data, error } = await supabase
-      .from("news-letters")
-      .select("*")
-      .order("created_at", { ascending: false });
+    try {
 
-    if (error) {
-      toast.error("Failed to fetch subscribers: " + error.message);
-    } else {
+      const { data, error } = await supabase
+        .from("news-letters")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw new Error("Failed to fetch subscribers");
+
       setSubscribers(data);
+    } catch (err) {
+      toast.error(err.message || "Unable to load subscribers");
     }
-    setLoading(false);
   };
 
   useEffect(() => {
     fetchSubscribers();
   }, []);
 
-  // 🗑️ Delete subscriber
+  // Delete subscriber
   const handleDelete = async (id) => {
-    const { error } = await supabase.from("news-letters").delete().eq("id", id);
-    if (error) {
-      toast.error("Delete failed: " + error.message);
-    } else {
+    try {
+      const { error } = await supabase
+        .from("news-letters")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw new Error("Failed to delete subscriber");
+
       toast.success("Subscriber deleted!");
+    } catch (err) {
+      toast.error(err.message || "Delete failed");
     }
   };
 
-  // 📥 Export all emails
+  // Export all emails
   const handleExport = () => {
-    const emails = subscribers.map((s) => s.email).join("\n");
-    const blob = new Blob([emails], { type: "text/plain" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "subscribers.txt";
-    link.click();
+    try {
+      const emails = subscribers.map((s) => s.email).join("\n");
+      const blob = new Blob([emails], { type: "text/plain" });
+
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "subscribers.txt";
+      link.click();
+    } catch (err) {
+      toast.error("Export failed");
+    }
   };
 
   // REAL TIME
   useEffect(() => {
     const channel = supabase
-      .channel("orders-listener")
-      .on("postgres_changes", { event: "*", schema: "public", table: "news-letters" },
-        (payload) => {
-          fetchSubscribers()
-        }
+      .channel("news-letters-listener")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "news-letters" },
+        () => fetchSubscribers()
       )
-      .subscribe()
+      .subscribe();
 
-    return () => supabase.removeChannel(channel)
-  }, [])
+    return () => supabase.removeChannel(channel);
+  }, []);
+
+  const totalPages = Math.max(1, Math.ceil(subscribers.length / itemsPerPage));
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const currentSubscribers = subscribers.slice(startIndex, startIndex + itemsPerPage);
 
   return (
     <section
@@ -89,9 +100,7 @@ function AdminNewsletter() {
       </div>
 
       {/* Subscriber List */}
-      {loading ? (
-        <p className="text-center text-brown">Loading...</p>
-      ) : subscribers.length === 0 ? (
+      { subscribers.length === 0 ? (
         <p className="text-center text-brown">No subscribers yet.</p>
       ) : (
         <>
