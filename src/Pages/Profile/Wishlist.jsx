@@ -13,26 +13,33 @@ function Wishlist() {
 
     // Fetch wishlist from Supabase
     const fetchWishlist = async () => {
-        setFetching(true);
-        const { data, error } = await supabase
-            .from("wishlist")
-            .select("*")
-            .eq("email", userEmail)
-            .order("created_at", { ascending: false });
+        try {
+            if (!userEmail) throw new Error("User email not available");
 
-        if (error) {
-            console.error(error);
-            toast.error("Failed to fetch wishlist");
-        } else {
-            setWishlistItems(data);
+            setFetching(true);
+
+            const { data, error } = await supabase
+                .from("wishlist")
+                .select("*")
+                .eq("email", userEmail)
+                .order("created_at", { ascending: false });
+
+            if (error) throw error;
+
+            setWishlistItems(data || []);
+        } catch (err) {
+            toast.error(err.message || "Failed to fetch wishlist");
+            console.error(err);
+        } finally {
+            setFetching(false);
         }
-        setFetching(false);
     };
 
     useEffect(() => {
         if (!userEmail) return;
         fetchWishlist();
     }, [userEmail]);
+
 
     // REAL TIME
     useEffect(() => {

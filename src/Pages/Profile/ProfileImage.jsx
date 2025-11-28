@@ -6,7 +6,6 @@ import toast from "react-hot-toast";
 
 export default function ProfileImage({ userInfo, fetchUserInfo }) {
     const { session } = useContext(AuthContext)
-
     const [selectProfileImg, setSelectProfileImg] = useState(null)
 
     useEffect(() => {
@@ -16,35 +15,47 @@ export default function ProfileImage({ userInfo, fetchUserInfo }) {
     }, [selectProfileImg])
 
     async function profileImageUpload() {
-        const imageExtension = selectProfileImg.name.split(".").pop();
-        const imagePath = selectProfileImg.size + "_" + Date.now() + "." + imageExtension
-        const { error: uploadError } = await supabase.storage.from("profile-images").upload(imagePath, selectProfileImg)
+        try {
+            if (!selectProfileImg) throw new Error("No image selected");
 
-        if (uploadError) {
-            toast.error(uploadError.message);
-            return;
+            const imageExtension = selectProfileImg.name.split(".").pop();
+            const imagePath = `${selectProfileImg.size}_${Date.now()}.${imageExtension}`;
+
+            // Upload image
+            const { error: uploadError } = await supabase
+                .storage
+                .from("profile-images")
+                .upload(imagePath, selectProfileImg);
+
+            if (uploadError) throw uploadError;
+
+            // Get public URL
+            const { data: publicImageUrl } = supabase
+                .storage
+                .from("profile-images")
+                .getPublicUrl(imagePath);
+
+            if (!publicImageUrl?.publicUrl) {
+                throw new Error("Public URL is not generated!");
+            }
+
+            // Update profiles table
+            const { error: dbError } = await supabase
+                .from("profiles")
+                .update({ profile_img_url: publicImageUrl.publicUrl })
+                .eq("email", session.user.email);
+
+            if (dbError) throw dbError;
+
+            toast.success("Profile image updated!");
+
+            // Refresh user info
+            fetchUserInfo();
+
+        } catch (err) {
+            toast.error(err.message || "Failed to update profile image");
+            console.error(err);
         }
-
-        const {data: publicImageUrl} = supabase.storage.from("profile-images").getPublicUrl(imagePath)
-
-        if(!publicImageUrl || !publicImageUrl.publicUrl){
-            toast.error("Public URL is not generated!")
-            return
-        }
-
-        // Save publicUrl to profiles table
-        const {error: dbError} = await supabase
-                                        .from("profiles")
-                                        .update({profile_img_url: publicImageUrl.publicUrl})
-                                        .eq("email", session.user.email)
-
-        if(dbError){
-            toast.error(dbError.message)
-            return
-        }
-
-        toast.success("Profile image updated!")
-        fetchUserInfo();
     }
 
     return (

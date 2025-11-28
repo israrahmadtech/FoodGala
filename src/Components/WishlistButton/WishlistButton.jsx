@@ -14,21 +14,25 @@ function WishlistButton({ dish }) {
         if (!session || !userEmail) return;
 
         const checkWishlist = async () => {
-            const { data, error } = await supabase
-                .from("wishlist")
-                .select("*")
-                .eq("email", userEmail)
-                .eq("id", dish.id)
-                .maybeSingle();
+            try {
+                const { data, error } = await supabase
+                    .from("wishlist")
+                    .select("*")
+                    .eq("email", userEmail)
+                    .eq("id", dish.id)
+                    .maybeSingle();
 
-            if (!error && data) {
-                setIsWishlisted(true);
-            } else {
+                if (error) throw error;
+
+                setIsWishlisted(!!data);
+            } catch (err) {
+                console.error(err);
+                toast.error(err.message || "Failed to check wishlist");
                 setIsWishlisted(false);
             }
         };
 
-            checkWishlist();
+        checkWishlist();
     }, [userEmail, dish.id, session]);
 
     // Add/Remove wishlist item
@@ -38,41 +42,43 @@ function WishlistButton({ dish }) {
             return;
         }
 
-        if (isWishlisted) {
-            // Remove from wishlist
-            const { error } = await supabase
-                .from("wishlist")
-                .delete()
-                .eq("email", userEmail)
-                .eq("id", dish.id);
+        try {
+            if (isWishlisted) {
+                // Remove from wishlist
+                const { error } = await supabase
+                    .from("wishlist")
+                    .delete()
+                    .eq("email", userEmail)
+                    .eq("id", dish.id);
 
-            if (error) {
-                toast.error("Failed to remove from wishlist");
-            } else {
+                if (error) throw error;
+
                 toast.success("Removed from wishlist!");
                 setIsWishlisted(false);
-            }
-        } else {
-            // Add to wishlist
-            const { error } = await supabase
-                .from("wishlist")
-                .insert({
-                    id: dish.id,
-                    email: userEmail,
-                    name: dish.name,
-                    price: dish.price,
-                    image: dish.image,
-                    rating: dish.rating
-                });
-
-            if (error) {
-                toast.error("Failed to add to wishlist");
             } else {
+                // Add to wishlist
+                const { error } = await supabase
+                    .from("wishlist")
+                    .insert({
+                        id: dish.id,
+                        email: userEmail,
+                        name: dish.name,
+                        price: dish.price,
+                        image: dish.image,
+                        rating: dish.rating
+                    });
+
+                if (error) throw error;
+
                 toast.success("Added to wishlist!");
                 setIsWishlisted(true);
             }
+        } catch (err) {
+            console.error(err);
+            toast.error(err.message || "Failed to update wishlist");
         }
     };
+
 
     return (
         <button className="wishlist" onClick={handleWishlist}>
