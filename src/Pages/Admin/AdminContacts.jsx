@@ -47,12 +47,25 @@ function AdminContacts() {
     }
 
     toast.success("Contact deleted!");
-    fetchContacts(); // refresh list
   }
 
   useEffect(() => {
     fetchContacts();
   }, []);
+
+  // REAL TIME
+  useEffect(() => {
+    const channel = supabase
+      .channel("orders-listener")
+      .on("postgres_changes", { event: "*", schema: "public", table: "contacts" },
+        (payload) => {
+          fetchContacts()
+        }
+      )
+      .subscribe()
+
+    return () => supabase.removeChannel(channel)
+  }, [])
 
   // Pagination logic
   const totalPages = Math.ceil(contacts.length / itemsPerPage);

@@ -48,7 +48,6 @@ function AdminBlogs() {
     const { error } = await supabase.from("blogs").delete().eq("id", id);
     if (error) return toast.error(error.message);
     toast.success("Blog deleted successfully");
-    fetchBlogs();
   };
 
   const handleChange = (e) => {
@@ -92,10 +91,21 @@ function AdminBlogs() {
     setShowModal(false);
     setEditData(null);
     setForm({ title: "", desc: "", author: "", imageFile: null });
-    fetchBlogs();
-
   };
 
+  // REAL TIME
+  useEffect(() => {
+    const channel = supabase
+      .channel("orders-listener")
+      .on("postgres_changes", { event: "*", schema: "public", table: "blogs" },
+        (payload) => {
+          fetchBlogs()
+        }
+      )
+      .subscribe()
+
+    return () => supabase.removeChannel(channel)
+  }, [])
 
   return (
     <section className="bg-white/40 min-h-[91vh] backdrop-blur-md border border-white/30 shadow-md rounded-2xl p-6">

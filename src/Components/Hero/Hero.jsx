@@ -28,6 +28,19 @@ function Hero() {
         fetchDishes()
     }, [])
 
+    // REAL TIME
+    useEffect(() => {
+        const channel = supabase
+            .channel("orders-listener")
+            .on("postgres_changes", { event: "*", schema: "public", table: "dishes" },
+                (payload) => {
+                    fetchDishes()
+                }
+            )
+            .subscribe()
+        return () => supabase.removeChannel(channel)
+    }, [])
+
     return (
         <section id='hero' className='container mx-auto px-4 py-12 bg-brown-200'>
             <div className='flex items-center justify-between h-[45vw]'>

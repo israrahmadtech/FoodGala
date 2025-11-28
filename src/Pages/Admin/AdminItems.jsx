@@ -79,7 +79,6 @@ export default function AdminItems() {
     setShowModal(false);
     setForm({ name: "", price: "", rating: "", image: "" });
     setEditId(null);
-    fetchItems();
   };
 
   // Open modal for Add
@@ -104,8 +103,21 @@ export default function AdminItems() {
   // Delete item
   const handleRemove = async (id) => {
     await supabase.from("dishes").delete().eq("id", id);
-    fetchItems();
   };
+
+  // REAL TIME
+  useEffect(() => {
+    const channel = supabase
+      .channel("orders-listener")
+      .on("postgres_changes", { event: "*", schema: "public", table: "dishes" },
+        (payload) => {
+          fetchItems()
+        }
+      )
+      .subscribe()
+
+    return () => supabase.removeChannel(channel)
+  }, [])
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);

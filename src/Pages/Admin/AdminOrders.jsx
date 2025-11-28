@@ -47,10 +47,22 @@ function AdminOrders() {
       toast.error("Failed to delete order");
     } else {
       toast.success("Order deleted successfully");
-      fetchOrders();
     }
-
   };
+
+  // REAL TIME
+  useEffect(() => {
+    const channel = supabase
+      .channel("orders-listener")
+      .on("postgres_changes", { event: "*", schema: "public", table: "orders" },
+        (payload) => {
+          fetchOrders()
+        }
+      )
+      .subscribe()
+
+    return () => supabase.removeChannel(channel)
+  }, [])
 
   return (
     <section
