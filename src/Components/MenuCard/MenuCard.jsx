@@ -20,7 +20,10 @@ function MenuCard({ dish }) {
                 <p className='text-brown text-xl font-semibold my-2'>Rs {dish?.price}</p>
                 <div className='flex justify-between gap-3'>
                     <button onClick={() => dispatch(addToCart(dish))} className={`add-to-cart flex items-center gap-2 rounded-full py-2 px-6 text-[1vw] cursor-pointer bg-light text-brown`}>
-                        Add To Cart <ShoppingCart size={18} />
+                        <span>Add To Cart</span> <ShoppingCart size={18} />
+                    </button>
+                    <button onClick={() => dispatch(addToCart(dish))} className={`small-add-to-cart mt-2 bg-yellow-500 text-brown rounded-full p-2 flex items-center hover:bg-yellow-500 transition duration-300 rounded-br-lg`}>
+                        <ShoppingCart size={18} />
                     </button>
                     <div className="flex items-center justify-center text-yellow-500 text-lg">
                         <Star size={18} fill="#ffc400ff" stroke="none" /> <span className="text-brown font-semibold">{dish?.rating}</span>
