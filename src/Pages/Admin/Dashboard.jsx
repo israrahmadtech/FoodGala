@@ -36,8 +36,38 @@ export default function Dashboard() {
   }
 
   useEffect(() => {
-    fetchCounts();
+    fetchCounts(); // initial load
+
+    const channel = supabase.channel("dashboard-realtime");
+
+    channel.on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "orders" },
+      () => fetchCounts()
+    );
+    channel.on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "bookings" },
+      () => fetchCounts()
+    );
+    channel.on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "dishes" },
+      () => fetchCounts()
+    );
+    channel.on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "profiles" },
+      () => fetchCounts()
+    );
+
+    channel.subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
+
 
   const stats = [
     { label: "Orders", value: ordersCount, icon: <ClipboardList className="w-6 h-6 text-white" />, color: "bg-green-600" },

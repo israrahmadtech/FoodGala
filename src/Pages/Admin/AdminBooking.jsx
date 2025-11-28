@@ -48,7 +48,6 @@ function AdminBooking() {
     }
 
     toast.success("Booking deleted!");
-    fetchBookings(); // refresh list
   };
 
   // Pagination Logic
@@ -61,6 +60,20 @@ function AdminBooking() {
       setCurrentPage(page);
     }
   };
+
+  // REAL TIME
+  useEffect(() => {
+    const channel = supabase
+      .channel("orders-listener")
+      .on("postgres_changes", { event: "*", schema: "public", table: "bookings" },
+        (payload) => {
+          fetchBookings()
+        }
+      )
+      .subscribe()
+
+    return () => supabase.removeChannel(channel)
+  }, [])
 
   return (
     <section

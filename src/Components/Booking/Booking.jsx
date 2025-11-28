@@ -2,15 +2,21 @@ import toast from 'react-hot-toast';
 import Button from '../Button/Button'
 import './Booking.css'
 import { supabase } from '../../supabase-client';
+import { useState } from 'react';
 
 function Booking() {
+    const [loading, setLoading] = useState(false)
     const handleBooking = async (e) => {
         e.preventDefault();
-
         const form = e.target;
-
+        
         const { name, phone, persons, date, time, message } = form;
-
+        if(!name.value || !phone.value || !persons.value || !date.value || !time.value ){
+            toast.error("Fill name, phone, persons, date and time!")
+            return
+        }
+        
+        setLoading(true)
         const newBooking = {
             name: name.value,
             phone: phone.value,
@@ -33,6 +39,7 @@ function Booking() {
 
         // Success
         toast.success("Booked successfully!");
+        setLoading(false)
         form.reset();
     };
 
@@ -80,6 +87,7 @@ function Booking() {
                     </select>
 
                     <input
+                        placeholder='Select Date'
                         name="date"
                         type="date"
                         className='w-full border border-green text-md p-4 outline-0 rounded-xl focus:border-green-500'
@@ -87,6 +95,7 @@ function Booking() {
                     />
 
                     <input
+                        placeholder='Select Time'
                         name="time"
                         type="time"
                         defaultValue="12:00"
@@ -104,7 +113,7 @@ function Booking() {
 
                 <div className="text-center">
                     <Button styles={{ bg: 'bg-white', border: '', color: 'text-black' }}>
-                        Book Now
+                        {loading ? "Booking..." : "Book Now"}
                     </Button>
                 </div>
             </form>

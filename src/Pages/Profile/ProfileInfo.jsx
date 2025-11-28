@@ -6,11 +6,12 @@ import ProfileImage from "./ProfileImage";
 
 export default function ProfileInfo() {
     const { session } = useContext(AuthContext)
+    const [loading, setLoading] = useState(false)
 
     //  Local states
     const [form, setForm] = useState({ name: "", email: "", password: "" })
     const [isEditing, setIsEditing] = useState(false);
-    
+
     const [userInfo, setUserInfo] = useState(null)
 
     useEffect(() => {
@@ -41,6 +42,11 @@ export default function ProfileInfo() {
 
     // Save Updated User Info
     async function handleSave() {
+        if (!form?.name) {
+            toast.error("Please fill your name!")
+            return
+        }
+        setLoading(true)
         // Update profile table
         const { error: profileError } = await supabase
             .from("profiles")
@@ -51,6 +57,7 @@ export default function ProfileInfo() {
 
         if (profileError) {
             toast.error(profileError.message);
+            setLoading(false)
             return;
         }
 
@@ -61,14 +68,29 @@ export default function ProfileInfo() {
             });
             if (passwordError) {
                 toast.error(passwordError.message);
+                setLoading(false)
                 return;
             }
         }
 
         toast.success("Profile updated successfully!");
         setIsEditing(false);
-        fetchUserInfo(); // refresh
+        setLoading(false)
     }
+
+    // REAL TIME
+    useEffect(() => {
+        const channel = supabase
+            .channel("wishlist-listener")
+            .on("postgres_changes", { event: "*", schema: "public", table: "profiles" },
+                (payload) => {
+                    fetchUserInfo()
+                }
+            )
+            .subscribe()
+
+        return () => supabase.removeChannel(channel)
+    }, [])
 
     return (
         <div className="flex flex-col gap-6">
@@ -122,7 +144,7 @@ export default function ProfileInfo() {
                                     onClick={handleSave}
                                     className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition"
                                 >
-                                    Save
+                                    {loading ? "Saving..." : "Save"}
                                 </button>
                                 <button
                                     onClick={() => setIsEditing(false)}

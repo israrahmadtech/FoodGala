@@ -42,7 +42,6 @@ function AdminNewsletter() {
       toast.error("Delete failed: " + error.message);
     } else {
       toast.success("Subscriber deleted!");
-      fetchSubscribers();
     }
   };
 
@@ -55,6 +54,20 @@ function AdminNewsletter() {
     link.download = "subscribers.txt";
     link.click();
   };
+
+  // REAL TIME
+  useEffect(() => {
+    const channel = supabase
+      .channel("orders-listener")
+      .on("postgres_changes", { event: "*", schema: "public", table: "news-letters" },
+        (payload) => {
+          fetchSubscribers()
+        }
+      )
+      .subscribe()
+
+    return () => supabase.removeChannel(channel)
+  }, [])
 
   return (
     <section

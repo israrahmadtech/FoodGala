@@ -83,7 +83,6 @@ function CouponCode() {
                 console.error(error);
             } else {
                 toast.success("Coupon updated!");
-                fetchCoupons();
             }
         } else {
             // Add new coupon
@@ -93,14 +92,27 @@ function CouponCode() {
                 console.error(error);
             } else {
                 toast.success("Coupon added!");
-                fetchCoupons();
             }
         }
 
         setShowModal(false);
     };
 
-    // 🔹 Pagination
+    // REAL TIME
+    useEffect(() => {
+        const channel = supabase
+            .channel("orders-listener")
+            .on("postgres_changes", { event: "*", schema: "public", table: "coupons" },
+                (payload) => {
+                    fetchCoupons()
+                }
+            )
+            .subscribe()
+
+        return () => supabase.removeChannel(channel)
+    }, [])
+
+    // Pagination
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 6;
 
@@ -134,7 +146,7 @@ function CouponCode() {
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-8">
                         {paginatedCoupons.map((coupon, index) => (
                             <div
-                                key={index+"_"+coupon.code}
+                                key={index + "_" + coupon.code}
                                 className="bg-[#ffebdfad] hover:bg-white/70 transition-all rounded-4xl shadow-md p-7 flex flex-col items-center text-center"
                             >
                                 <Tag size={34} className="text-brown" />

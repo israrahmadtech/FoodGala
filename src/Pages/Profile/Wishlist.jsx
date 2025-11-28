@@ -12,26 +12,25 @@ function Wishlist() {
     const [fetching, setFetching] = useState(true);
 
     // Fetch wishlist from Supabase
+    const fetchWishlist = async () => {
+        setFetching(true);
+        const { data, error } = await supabase
+            .from("wishlist")
+            .select("*")
+            .eq("email", userEmail)
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            console.error(error);
+            toast.error("Failed to fetch wishlist");
+        } else {
+            setWishlistItems(data);
+        }
+        setFetching(false);
+    };
+
     useEffect(() => {
         if (!userEmail) return;
-
-        const fetchWishlist = async () => {
-            setFetching(true);
-            const { data, error } = await supabase
-                .from("wishlist")
-                .select("*")
-                .eq("email", userEmail)
-                .order("created_at", { ascending: false });
-
-            if (error) {
-                console.error(error);
-                toast.error("Failed to fetch wishlist");
-            } else {
-                setWishlistItems(data);
-            }
-            setFetching(false);
-        };
-
         fetchWishlist();
     }, [userEmail]);
 
@@ -42,6 +41,20 @@ function Wishlist() {
             </div>
         );
     }
+
+    // REAL TIME
+    useEffect(() => {
+        const channel = supabase
+            .channel("wishlist-listener")
+            .on("postgres_changes", { event: "*", schema: "public", table: "wishlist" },
+                (payload) => {
+                    fetchWishlist()
+                }
+            )
+            .subscribe()
+
+        return () => supabase.removeChannel(channel)
+    }, [])
 
     return (
         <div className="flex flex-col gap-4">

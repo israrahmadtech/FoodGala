@@ -55,7 +55,6 @@ function AdminUsers() {
 
     toast.success("Updated Successfully!")
     setShowModal(false)
-    fetchProfiles()
   }
 
   async function handleRemoveByEmail(email) {
@@ -77,8 +76,21 @@ function AdminUsers() {
     }
 
     toast.success("User deleted!");
-    fetchProfiles();
   }
+
+  // REAL TIME
+  useEffect(() => {
+    const channel = supabase
+      .channel("orders-listener")
+      .on("postgres_changes", { event: "*", schema: "public", table: "profiles" },
+        (payload) => {
+          fetchProfiles()
+        }
+      )
+      .subscribe()
+
+    return () => supabase.removeChannel(channel)
+  }, [])
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);

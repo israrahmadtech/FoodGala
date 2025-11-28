@@ -27,6 +27,20 @@ function Menu() {
     fetchDishes()
   }, [])
 
+  // REAL TIME
+  useEffect(() => {
+    const channel = supabase
+      .channel("wishlist-listener")
+      .on("postgres_changes", { event: "*", schema: "public", table: "dishes" },
+        (payload) => {
+          fetchDishes()
+        }
+      )
+      .subscribe()
+
+    return () => supabase.removeChannel(channel)
+  }, [])
+
   return (
     <section id='menu' className='container py-15 overflow-x-hidden'>
       <div className='text-center'>

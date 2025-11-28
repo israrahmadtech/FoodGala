@@ -2,8 +2,10 @@
 import { MapPin, Phone, Mail } from "lucide-react"
 import toast from "react-hot-toast";
 import { supabase } from "../../supabase-client";
+import { useState } from "react";
 
 function Contact() {
+  const [loading, setLoading] = useState(false)
 
   async function handleContact(e) {
     e.preventDefault();
@@ -19,6 +21,7 @@ function Contact() {
       toast.error("All fields are required!");
       return;
     }
+    setLoading(true)
 
     const { error } = await supabase
       .from("contacts")
@@ -34,6 +37,7 @@ function Contact() {
       duration: 3000,
     });
 
+    setLoading(false)
     form.reset();
   }
 
@@ -104,7 +108,7 @@ function Contact() {
             <button
               className="bg-green-500 hover:bg-green-600 transition-all duration-300 text-white font-semibold py-3 px-8 rounded-full shadow-md"
             >
-              Send Message
+              {loading ? "Sending..." : "Send Message"}
             </button>
           </div>
         </form>

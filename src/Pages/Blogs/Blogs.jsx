@@ -20,6 +20,20 @@ function Blogs() {
     fetchBlogs();
   }, []);
 
+  // REAL TIME
+    useEffect(() => {
+        const channel = supabase
+            .channel("wishlist-listener")
+            .on("postgres_changes", { event: "*", schema: "public", table: "blogs" },
+                (payload) => {
+                    fetchBlogs()
+                }
+            )
+            .subscribe()
+
+        return () => supabase.removeChannel(channel)
+    }, [])
+
   return (
     <section className="w-full min-h-screen py-20 px-6 md:px-16 lg:px-24 flex flex-col items-center">
       {/* Header */}
