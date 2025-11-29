@@ -60,7 +60,6 @@ function WishlistButton({ dish }) {
                 const { error } = await supabase
                     .from("wishlist")
                     .insert({
-                        id: dish.id,
                         email: userEmail,
                         name: dish.name,
                         price: dish.price,
