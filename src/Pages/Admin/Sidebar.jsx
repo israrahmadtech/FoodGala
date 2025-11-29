@@ -49,11 +49,10 @@ export default function Sidebar({ open, setOpen }) {
                 key={path}
                 to={path}
                 className={`flex items-center text-brown gap-3 px-4 py-2 rounded-lg transition-colors
-                ${
-                  isActive
+                ${isActive
                     ? "bg-green-600 text-white"
                     : "hover:bg-gray-100 hover:text-black"
-                }`}
+                  }`}
                 onClick={() => setOpen(false)}
               >
                 {icon}

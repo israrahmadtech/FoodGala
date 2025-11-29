@@ -3,6 +3,7 @@ import { AuthContext } from "../../Context/AuthenticationContext";
 import { supabase } from "../../supabase-client";
 import toast from "react-hot-toast";
 import ProfileImage from "./ProfileImage";
+import { Link } from "react-router-dom";
 
 export default function ProfileInfo() {
     const { session } = useContext(AuthContext)
@@ -189,6 +190,9 @@ export default function ProfileInfo() {
                     fetchUserInfo={fetchUserInfo}
                 />
             </div>
+            <Link to='/admin'>
+                <button className="w-fit flex items-center gap-2 bg-green text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all">Bashboard</button>
+            </Link>
         </div>
     );
 }

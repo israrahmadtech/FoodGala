@@ -43,7 +43,7 @@ function Register() {
         }
 
         toast.success("Account created successfully!")
-        toast.success("Verification email is sent to you!", {duration: 3000})
+        toast.success("Verification email is sent to you!", { duration: 3000 })
         navigate('/login')
     };
 
@@ -53,6 +53,11 @@ function Register() {
 
     return (
         <section className="min-h-screen flex items-center justify-center bg-white/10 backdrop-blur-lg border border-white/20 px-2">
+            <Link className="absolute top-5 left-5" to="/">
+                <button
+                    className="bg-green text-white px-4 py-2 rounded-full text-sm hover:opacity-90 transition-all"
+                >Home</button>
+            </Link>
             <div className="w-full max-w-md bg-white/40 backdrop-blur-md border border-white/30 rounded-3xl shadow-xl p-8 mx-4">
                 {/* Title */}
                 <h2 className="text-2xl font-semibold text-center text-brown mb-6">

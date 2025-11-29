@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Heart, Settings, User, X } from "lucide-react";
+import { ArrowLeft, Heart, Settings, User, X } from "lucide-react";
 
 export default function Sidebar({ open, setOpen }) {
     const location = useLocation();
@@ -27,7 +27,13 @@ export default function Sidebar({ open, setOpen }) {
         bg-[#c28057] md:bg-white/30 backdrop-blur-lg border border-white/30 shadow-2xl
         rounded-none md:rounded-2xl`}
             >
-                <div className="flex items-center justify-between p-4 border-b">
+                <div className="flex items-center gap-10 p-4 border-b">
+                    <Link to="/">
+                        <button className="text-green flex items-center">
+                            <ArrowLeft size={20} />
+                            Home
+                        </button>
+                    </Link>
                     <h2 className="text-lg font-semibold tracking-wide text-brown">
                         Profile
                     </h2>
