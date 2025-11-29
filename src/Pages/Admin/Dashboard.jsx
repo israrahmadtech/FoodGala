@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Package, ShoppingBag, Users, ClipboardList } from "lucide-react";
+import { Package, ShoppingBag, Users, ClipboardList, ArrowLeft } from "lucide-react";
 import { supabase } from "../../supabase-client";
 import AdminOrders from "./AdminOrders";
+import { Link } from "react-router-dom";
 
 export default function Dashboard() {
   const [ordersCount, setOrdersCount] = useState(0);
@@ -78,7 +79,15 @@ export default function Dashboard() {
 
   return (
     <section id="dashboard" className="space-y-8 min-h-[91vh]">
-      <h1 className="text-2xl font-bold text-gray-800">Dashboard Overview</h1>
+      <div className="flex items-center gap-5">
+        <Link to="/">
+          <button className="text-green flex items-center">
+            <ArrowLeft size={20} />
+            Home
+          </button>
+        </Link>
+        <h1 className="text-2xl font-bold text-gray-800">Dashboard Overview</h1>
+      </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {stats.map((s, i) => (
           <div
